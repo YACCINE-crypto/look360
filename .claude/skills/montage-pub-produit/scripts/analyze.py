@@ -57,7 +57,10 @@ def main():
             # planche : 3 vignettes par plan (début, milieu, fin), étiquetées
             tiles = []; idx = 0
             for s in shots:
-                for k, t in enumerate((s['start'] + .15, (s['start'] + s['end']) / 2, max(s['start'], s['end'] - .2))):
+                L_ = s['end'] - s['start']
+                ts_ = (s['start'] + .15, (s['start'] + s['end']) / 2, max(s['start'], s['end'] - .2)) if L_ <= 7 else \
+                      [s['start'] + .15 + k * (L_ - .35) / (min(int(L_ / 3), 24) - 1) for k in range(min(int(L_ / 3), 24))]
+                for k, t in enumerate(ts_):
                     out = os.path.join(L, f".{rid}_{idx:03d}.jpg"); idx += 1
                     lab = f"{s['id']}  {t:.1f}s"
                     sh(['ffmpeg', '-y', '-v', 'error', '-ss', f'{t:.3f}', '-i', fp, '-frames:v', '1', '-vf',
