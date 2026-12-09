@@ -28,7 +28,11 @@ def main():
         if w: ws.append(dict(w=w, t=int(r[0]) / 1000, e=int(r[1]) / 1000))
     sp = os.path.join(V, 'script.txt')
     if os.path.exists(sp):
-        sw = open(sp, encoding='utf-8').read().split()
+        sw = []
+        for tok in open(sp, encoding='utf-8').read().split():
+            if sw and re.fullmatch(r'[?!:;»]+', tok): sw[-1] += '\u00a0' + tok   # ponctuation française détachée → collée au mot
+            elif sw and sw[-1] == '«': sw[-1] += '\u00a0' + tok
+            else: sw.append(tok)
         a = [norm(x['w']) for x in ws]; b = [norm(x) for x in sw]
         out = []
         for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
