@@ -1,0 +1,110 @@
+---
+name: montage-pub-produit
+description: Monte des pubs produit verticales (9:16) à partir des vidéos d'un produit et d'une voix off (audio fourni, ou script texte transformé en voix française via Kie.ai). Transcrit la voix, analyse et indexe chaque vidéo, associe les meilleurs plans à chaque phrase, coupe et cale sur la voix, sous-titres mot par mot (blancs sur boîte noire arrondie), musique douce, CTA « Paiement à la livraison », export 1080×1920. Chaque nouveau script du même produit = nouvelle version avec les mêmes vidéos. Use when the user says montage pub produit, pub produit, nouvelle version de la pub, nouveau script pour <produit>, monte ces vidéos sur cette voix off, or sends product videos with a voice-over or a script.
+---
+
+# Montage pub produit
+
+Une pub = des **rushes du produit** (réutilisés d'une version à l'autre) + une **voix off** (une par version).
+Tout est calé sur la voix : elle fixe la durée, chaque plan couvre un morceau de phrase.
+
+Scripts dans `scripts/` (lance-les avec `python3 -I`) :
+- `analyze.py <produit>` : indexe les rushes (taille, durée, son, découpe en plans par détection de coupes, planche contact numérotée par rush dans `library/Rxx.jpg`).
+- `transcribe.py <version>` : whisper.cpp en français, mots horodatés, recalage sur `script.txt` si présent → `words.json` (+ liste des phrases P1, P2…).
+- `render.py check|table|render <version>` : contrôle le plan, affiche le découpage plan par plan, fait le rendu.
+
+## Règles qui ne bougent pas
+
+1. **Avant toute génération Kie.ai (voix off ou autre) : annonce le modèle + le prix, et attends le OK explicite.**
+2. **Avant le rendu final : montre toujours le découpage plan par plan** (`render.py table`), et attends le OK.
+3. Montre toujours le script final en texte lisible, séparé de toute technique, avant de générer la voix.
+4. On ne régénère jamais les vidéos du produit pour une nouvelle version : on réutilise la bibliothèque.
+5. Rendu toujours en 9:16 (1080×1920, 30 i/s). Sous-titres mot par mot, blancs sur boîte noire arrondie, en bas au centre. Musique douce très basse sous la voix (-14 LUFS pour la voix). CTA vert « Paiement à la livraison 🚚 ».
+
+## Dossiers
+
+```
+~/pubs/<produit>/            (slug simple : ail-vieilli, creme-x…)
+  rushes/                    les vidéos et photos du produit envoyées par l'utilisateur
+  library.json               index des rushes et de leurs plans (desc/tags remplis par toi)
+  library/Rxx.jpg            planches contact
+  versions/v1/ v2/ …         une version = une voix off
+    script.txt               le texte (si fourni ou si la voix vient d'un script)
+    voice.(wav|mp3|m4a)      la voix off
+    words.json               transcription horodatée
+    plan.json                le montage
+    pub.mp4  pub.srt  contact.jpg
+```
+
+Le conteneur cloud est éphémère : `~/pubs` est perdu à la fin de la session. Dis-le à l'utilisateur à la première pub d'un produit. Les rushes devront être renvoyés dans une nouvelle session. `library.json` et les `plan.json` sont petits : propose de les garder, par exemple en les renvoyant à l'utilisateur.
+
+## Étapes
+
+### 1. Les rushes (une fois par produit, puis à chaque nouvel envoi)
+- Copie les fichiers envoyés (dans `/root/.claude/uploads/...`) vers `~/pubs/<produit>/rushes/` (noms simples, sans espaces).
+- `python3 -I scripts/analyze.py ~/pubs/<produit>` : seuls les fichiers nouveaux ou modifiés sont analysés.
+- **Regarde chaque planche** (`library/Rxx.jpg`, outil Read). Pour **chaque plan** de `library.json`, remplis :
+  - `desc` : ce qu'on voit, en une phrase (« gros plan du sachet tenu en main, fond cuisine »).
+  - `tags` : par exemple `produit`, `packaging`, `texture`, `utilisation`, `personne`, `visage`, `résultat`, `ambiance`, `logo`, `texte-incrusté`.
+  - `quality` : de 1 à 5 (net, stable, bien cadré = 5 ; flou, tremblé, filigrane = 1).
+  - `note` : les défauts (« le sachet sort du cadre après 4 s », « texte en anglais incrusté »).
+- Une image fixe donne un plan sans fin : elle prend la durée qu'on lui donne, avec un zoom lent automatique.
+
+### 2. La voix off (une par version)
+- Crée `versions/vN` (N = numéro suivant).
+- **Voix fournie** : copie-la en `voice.<ext>`. Si l'utilisateur donne aussi le texte, mets-le dans `script.txt` : les sous-titres en seront plus justes.
+- **Script texte** : mets le texte final dans `script.txt` et montre-le à l'utilisateur. Écris les nombres comme on veut les voir en sous-titre (« 20 mois », « 7500 mg »). Pour la voix, écris-les en lettres si le modèle les lit mal. Ensuite, génère la voix française via Kie.ai, **après annonce du prix et OK** :
+  - Par défaut : `mcp__kie__generate_tts`, avec `model: multilingual-v2`, `language_code: fr`, `download_dir: <version>`, `filename: voice.mp3`. Prix : 12 crédits par tranche de 1 000 caractères entamée. Calcule-le d'après la longueur du texte, et confirme-le si possible sur la grille officielle (POST `https://api.kie.ai/client/v1/model-pricing/page`).
+  - Propose 2 ou 3 voix adaptées : `voice_id`, par nom. Un nom inconnu renvoie le catalogue.
+  - Si ElevenLabs échoue chez Kie : `mcp__kie__generate_gemini_tts` (`flash`, environ 4,2 crédits par minute d'audio). Mets une consigne en français dans `sample_context` (« Voix chaleureuse, accent ivoirien naturel, ton sincère »). Annonce ce nouveau prix avant de le lancer.
+  - Écoute le résultat : transcris-le. Si un mot est faux ou sauté, dis-le avant d'aller plus loin.
+- `python3 -I scripts/transcribe.py <version>` : vérifie que les phrases affichées correspondent au texte.
+
+### 3. Associer les plans aux phrases
+Pour chaque phrase (P1, P2…), choisis dans `library.json` les plans qui **montrent ce qui est dit** :
+- La phrase parle du produit → `produit`/`packaging`.
+- Elle parle de l'usage → `utilisation`.
+- Elle parle d'un bienfait → `résultat`/`personne`.
+- Elle parle du prix ou de la livraison → produit bien visible.
+
+Règles de montage :
+- **Les 2 premières secondes** prennent le plan le plus fort (mouvement, produit net, visage). C'est l'accroche.
+- Durée par plan : entre 1,2 et 3,5 s. Coupe sur un début de mot (les `t` de `words.json`), jamais au milieu d'un mot. Une phrase longue = 2 ou 3 plans.
+- Ne mets pas deux fois de suite le même plan. Varie les cadrages (large / serré / détail).
+- `in` = où commencer dans le rush. Prends le meilleur passage, pas forcément le début. Évite les passages notés dans `note`.
+- **Le CTA** (`cta.from`) démarre sur la phrase d'appel à l'action (« Commande… », « Paiement à la livraison… »). À ce moment-là, le produit doit être à l'écran.
+- `end_card` facultatif : 1 s sur la meilleure image du produit, à la fin.
+- **Nouvelle version d'un produit déjà monté** : relis les `plan.json` des versions précédentes. Garde les mêmes rushes, mais varie l'accroche et l'ordre quand le texte s'y prête.
+- `caption_y` par plan, si le sujet est en bas de l'image : place les sous-titres là où ils ne cachent ni le produit ni un visage (par défaut : 1380 sur 1920).
+- Produits santé et compléments alimentaires : pense à `top_text` (« Complément alimentaire. Ne remplace pas un traitement médical. »). Signale à l'utilisateur toute promesse de guérison dans le script, sans le réécrire à sa place.
+
+`plan.json` :
+```json
+{
+ "top_text": "Complément alimentaire.<br>Ne remplace pas un traitement médical.",
+ "cta": {"text": "Paiement à la livraison 🚚", "from": 24.3, "y": 1700},
+ "captions": {"y": 1380, "words_max": 3},
+ "shots": [
+  {"from": 0,   "to": 2.1, "shot": "R03.2", "in": 4.0, "why": "accroche : sachet ouvert en gros plan"},
+  {"from": 2.1, "to": 4.6, "shot": "R01.1", "move": "zoom_in", "why": "photo du produit"},
+  {"from": 4.6, "to": 7.0, "shot": "R02.3", "caption_y": 930, "why": "…"}
+ ],
+ "end_card": {"shot": "R05.1", "dur": 1.0},
+ "music": {"file": null, "db": -11}
+}
+```
+- `shots` : les plans se suivent sans trou, du 0 à la fin de la voix (`words.json` → `dur`).
+- `move` : `zoom_in` ou `zoom_out`, facultatif. Les images fixes zooment toujours.
+- `fit` : `blur` pour un rush horizontal ou carré (fond flouté + image entière). C'est automatique si le format est loin du 9:16.
+- `music.file` : une musique fournie par l'utilisateur (chemin dans la version). Sinon, une nappe douce est synthétisée. `db` règle son volume, -11 par défaut, donc très basse.
+
+### 4. Découpage → OK → rendu
+1. `render.py check <version>` : corrige jusqu'à « Plan OK ».
+2. `render.py table <version>` : **montre ce tableau à l'utilisateur**, avec la durée, le CTA et les points d'attention (raccords visibles, plans réutilisés). **Attends son OK.**
+3. `render.py render <version>` : environ 1 min pour 45 s de pub. Puis **regarde `contact.jpg`** (une image par plan) : sous-titres lisibles, rien de caché, produit visible sur le CTA. Corrige et relance si besoin.
+4. Envoie `pub.mp4` et `pub.srt` (SendUserFile). Indique la durée, le niveau sonore et les crédits dépensés, s'il y en a eu.
+
+Les retouches (plans, textes, positions, volume, musique) ne coûtent aucun crédit : modifie `plan.json` et relance le rendu.
+
+## Dépendances
+ffmpeg ; `whisper-cli` et le modèle `~/.cache/whisper-cpp/ggml-large-v3-turbo-q5_0.bin` (voir les variables `WHISPER_BIN` et `WHISPER_MODEL`) ; Node + Playwright avec Chromium, pour les sous-titres ; Python 3 + numpy, pour la musique ; le serveur MCP `kie`, pour la voix. S'il manque quelque chose, installe-le, ou dis à l'utilisateur ce qui bloque.
