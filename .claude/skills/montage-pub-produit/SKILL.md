@@ -96,6 +96,7 @@ Règles de montage :
 - `shots` : les plans se suivent sans trou, du 0 à la fin de la voix (`words.json` → `dur`).
 - `move` : `zoom_in` ou `zoom_out`, facultatif. Les images fixes zooment toujours.
 - `fit` : `blur` pour un rush horizontal ou carré (fond flouté + image entière). C'est automatique si le format est loin du 9:16.
+- `mask` : `[y, h]`, par plan ou global. Floute une bande pleine largeur, pour cacher des sous-titres déjà incrustés dans un rush. Mets `caption_y` sur cette bande. Marche aussi dans `end_card`.
 - `top_size` / `top_y` : taille (34 par défaut) et position du texte du haut, par exemple 56 pour un texte d'accroche comme « 🎄 L'idée cadeau de Noël ».
 - `music.file` : une musique fournie par l'utilisateur (chemin dans la version). Sinon, une nappe douce est synthétisée. `db` règle son volume, -11 par défaut, donc très basse.
 
