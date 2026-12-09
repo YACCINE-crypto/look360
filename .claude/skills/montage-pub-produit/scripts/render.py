@@ -131,7 +131,7 @@ def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0):
 
 HTML = '''<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;width:__W__px;height:__H__px;background:transparent;overflow:hidden;font-family:Inter,"Inter Display","Noto Sans",sans-serif}
-#top{position:absolute;top:__TOPY__px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:34px;font-weight:600;line-height:1.25;padding:12px 30px;border-radius:26px;text-align:center;width:max-content;max-width:1000px}
+#top{position:absolute;top:__TOPY__px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:__TOPSIZE__px;font-weight:700;line-height:1.25;padding:12px 30px;border-radius:26px;text-align:center;width:max-content;max-width:1000px}
 #cap{position:absolute;left:0;right:0;display:flex;justify-content:center}
 #capb{background:#000;color:#fff;font-weight:800;font-size:72px;line-height:1.15;padding:14px 34px 18px;border-radius:28px;max-width:940px;text-align:center}
 #cta{position:absolute;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;font-weight:900;font-size:68px;padding:20px 42px;border-radius:36px;white-space:nowrap;box-shadow:0 14px 40px rgba(0,0,0,.35)}
@@ -198,7 +198,7 @@ def render(V):
         if timeline and timeline[-1][0] == sid: timeline[-1][2] = b
         else: timeline.append([sid, a, b])
     html = os.path.join(T, 'ov.html')
-    open(html, 'w').write(HTML.replace('__W__', str(W)).replace('__H__', str(H)).replace('__TOPY__', str(plan.get('top_y', 150))))
+    open(html, 'w').write(HTML.replace('__W__', str(W)).replace('__H__', str(H)).replace('__TOPY__', str(plan.get('top_y', 150))).replace('__TOPSIZE__', str(plan.get('top_size', 34))))
     sj = os.path.join(T, 'states.json'); json.dump({v: json.loads(k) for k, v in states.items()}, open(sj, 'w'), ensure_ascii=False)
     cj = os.path.join(T, 'cap.js'); open(cj, 'w').write(CAPTURE)
     env = dict(os.environ); env['NODE_PATH'] = subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip()
