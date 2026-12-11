@@ -1,0 +1,135 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:__W__px;height:__H__px;background:transparent;overflow:hidden;font-family:Inter,"Inter Display","Noto Color Emoji",sans-serif}
+*{box-sizing:border-box}
+.abs{position:absolute}
+.full{position:absolute;left:0;top:0;width:__W__px;height:__H__px;overflow:hidden}
+.bgimg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(28px) brightness(.55)}
+.cap{position:absolute;left:40px;right:40px;text-align:center;font-weight:900;font-size:84px;line-height:1.08;color:#fff;text-transform:uppercase;letter-spacing:-1px;
+ -webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 6px 18px rgba(0,0,0,.55)}
+.cap .on{color:#FFD60A}
+.badge{position:absolute;left:50%;display:flex;flex-direction:column;align-items:center;transform-origin:50% 50%}
+.pill{padding:20px 46px 22px;border-radius:999px;color:#fff;font-weight:900;font-size:60px;letter-spacing:-.5px;white-space:nowrap;box-shadow:0 14px 34px rgba(0,0,0,.35);border:4px solid rgba(255,255,255,.9)}
+.sub{margin-top:14px;color:#fff;font-weight:800;font-size:40px;white-space:nowrap;text-shadow:0 3px 10px rgba(0,0,0,.9),0 0 3px #000}
+.g{background:#16a34a}.r{background:#dc2626}.b{background:#2563eb}.y{background:#f59e0b}.k{background:#111}
+.stamp{position:absolute;left:50%;padding:18px 40px;border:12px solid #e11d2a;color:#e11d2a;font-weight:900;font-size:92px;letter-spacing:2px;white-space:nowrap;border-radius:22px;background:rgba(255,255,255,.08);text-shadow:0 0 1px #e11d2a}
+.navy{background:radial-gradient(120% 80% at 50% 35%,#1d3a7a 0%,#0b1631 70%)}
+.bordeaux{background:radial-gradient(120% 80% at 50% 35%,#9b1c2c 0%,#4a0710 75%)}
+.title{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;font-size:64px;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 4px 14px rgba(0,0,0,.6)}
+.big{position:absolute;left:0;right:0;text-align:center;color:#FFD60A;font-weight:900;font-size:230px;letter-spacing:-6px;text-shadow:0 10px 40px rgba(0,0,0,.45)}
+.lab{position:absolute;left:60px;right:60px;text-align:center;color:#fff;font-weight:800;font-size:56px;line-height:1.15;text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.icons{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:26px}
+.ico{width:120px;height:120px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:70px;background:rgba(255,255,255,.14)}
+.ico.on{background:#e11d2a}
+.tile{position:absolute;width:360px;display:flex;flex-direction:column;align-items:center}
+.tile .sq{width:200px;height:200px;border-radius:52px;display:flex;align-items:center;justify-content:center;font-size:118px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.tile .tl{margin-top:22px;color:#fff;font-weight:900;font-size:48px;text-align:center;text-shadow:0 3px 12px rgba(0,0,0,.8)}
+.card{position:absolute;left:50%;background:#fff;padding:26px;border-radius:34px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.card img{display:block;width:620px;border-radius:18px}
+.top{position:absolute;left:50%;transform:translateX(-50%);top:70px;background:rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:28px;line-height:1.25;padding:10px 26px;border-radius:22px;text-align:center;width:max-content}
+.arrow{position:absolute;left:50%;width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-top:90px solid #FFD60A;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.shaft{position:absolute;left:50%;width:56px;background:#FFD60A;border-radius:10px}
+</style></head><body><div id="root"></div>
+<script>
+const S = __SPEC__;
+const W = S.W, H = S.H;
+const clamp = x => Math.max(0, Math.min(1, x));
+const back = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const outc = x => 1 - Math.pow(1 - x, 3);
+const pop = (t, ts, d = 0.38) => { const x = clamp((t - ts) / d); return x <= 0 ? 0 : back(x); };
+const fade = (t, ts, te, fi = 0.15, fo = 0.18) => Math.min(clamp((t - ts) / fi), te == null ? 1 : clamp((te - t) / fo));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+function badge(e, t) {
+  const end = e.end ?? e.t + 2.2; if (t < e.t || t >= end) return '';
+  const s = pop(t, e.t), o = fade(t, e.t, end, .08);
+  const subO = clamp((t - (e.sub_t ?? e.t + .25)) / .2);
+  return `<div class="badge" style="top:${e.y ?? 880}px;transform:translateX(-50%) scale(${s});opacity:${o}">
+    <div class="pill ${e.color || 'g'}">${esc(e.text)}</div>${e.sub ? `<div class="sub" style="opacity:${subO}">${esc(e.sub)}</div>` : ''}</div>`;
+}
+function stamp(e, t) {
+  const end = e.end ?? 1e9; if (t < e.t || t >= end) return '';
+  const x = clamp((t - e.t) / .22), s = 1.9 - .9 * outc(x);
+  return `<div class="stamp" style="top:${e.y ?? 900}px;transform:translateX(-50%) rotate(${e.rot ?? -10}deg) scale(${s});opacity:${Math.min(1, x * 1.6)}">${esc(e.text)}</div>`;
+}
+function screenWrap(e, t, inner, bg) {
+  const x = clamp((t - e.t0) / .25), sc = .94 + .06 * outc(x);
+  return `<div class="full ${bg || ''}" style="opacity:${x};transform:scale(${sc})">${inner}</div>`;
+}
+function counter(e, t) {
+  if (t < e.t0 || t >= e.t1) return '';
+  let h = '';
+  if (e.title) h += `<div class="title" style="top:300px">${esc(e.title)}</div>`;
+  const st = (e.steps || []).filter(s => s.t <= t).pop();
+  if (st) {
+    const k = clamp((t - st.t) / (st.dur ?? .7));
+    let txt;
+    if (st.text) txt = esc(st.text);
+    else txt = fmt((st.from ?? 0) + ((st.to) - (st.from ?? 0)) * outc(k)) + (st.suffix || '');
+    const s = st.text ? pop(t, st.t) : 1;
+    h += `<div class="big" style="top:${e.big_y ?? 620}px;transform:scale(${s})">${txt}</div>`;
+    if (st.label) h += `<div class="lab" style="top:${(e.big_y ?? 620) + 300}px;opacity:${clamp((t - st.t - .3) / .25)}">${esc(st.label)}</div>`;
+  }
+  if (e.icons) {
+    const I = e.icons; let row = '';
+    for (let i = 0; i < I.n; i++) {
+      const ti = I.t + i * (I.step ?? .14), on = t >= ti && i < (I.fill ?? I.n);
+      row += `<div class="ico ${on ? 'on' : ''}" style="transform:scale(${t >= ti ? pop(t, ti, .3) : .85})">${on ? I.e : (I.off ?? I.e)}</div>`;
+    }
+    h += `<div class="icons" style="top:${I.y ?? 1180}px">${row}</div>`;
+  }
+  if (e.source) h += `<div class="lab" style="top:1440px;font-size:30px;font-weight:600;opacity:.8">${esc(e.source)}</div>`;
+  return screenWrap(e, t, h, e.bg || 'navy');
+}
+function grid(e, t) {
+  if (t < e.t0 || t >= e.t1) return '';
+  let h = `<div class="bgimg" style="background-image:url('${e.img}')"></div>`;
+  if (e.title) h += `<div class="title" style="top:330px">${esc(e.title)}</div>`;
+  const n = e.items.length, cols = 2;
+  e.items.forEach((it, i) => {
+    if (t < it.t) return;
+    const c = i % cols, r = Math.floor(i / cols), x = (W / 2) + (c ? 40 : -400), y = 520 + r * 380;
+    h += `<div class="tile" style="left:${x}px;top:${y}px;transform:scale(${pop(t, it.t)})"><div class="sq ${it.color || 'b'}">${it.e}</div><div class="tl">${esc(it.label)}</div></div>`;
+  });
+  if (e.stamp) h += stamp(Object.assign({ y: 820 }, e.stamp), t);
+  return screenWrap(e, t, h);
+}
+function card(e, t) {
+  if (t < e.t0 || t >= e.t1) return '';
+  const x = clamp((t - e.t0) / .45);
+  let h = `<div class="bgimg" style="background-image:url('${e.img}')"></div>`;
+  h += `<div class="card" style="top:${e.card_y ?? 230}px;transform:translateX(-50%) rotate(${-5 * outc(x)}deg) scale(${.6 + .4 * back(x)})"><img src="${e.img}"></div>`;
+  (e.pills || []).forEach((p, i) => {
+    if (t < p.t) return;
+    const k = clamp((t - p.t) / .45), dy = -260 * (1 - back(k));
+    h += `<div class="badge" style="top:${(e.pill_y ?? 1000) + i * 120 + dy}px;transform:translateX(-50%) rotate(${i % 2 ? 3 : -3}deg);opacity:${clamp(k * 3)}"><div class="pill ${p.color || 'g'}" style="font-size:50px;padding:14px 38px 16px">${esc(p.text)}</div></div>`;
+  });
+  return screenWrap(e, t, h);
+}
+function cta(e, t) {
+  if (t < e.t0 || t >= e.t1) return '';
+  let h = `<div class="bgimg" style="background-image:url('${e.img}');filter:blur(18px) brightness(.6)"></div>`;
+  h += `<div class="card" style="top:200px;transform:translateX(-50%) rotate(-3deg) scale(.82)"><img src="${e.img}"></div>`;
+  if (t >= e.pill_t) h += `<div class="badge" style="top:1010px;transform:translateX(-50%) scale(${pop(t, e.pill_t)})"><div class="pill g" style="font-size:66px">${esc(e.pill || 'COMMANDE MAINTENANT')}</div></div>`;
+  if (t >= e.pay_t) h += `<div class="badge" style="top:1150px;transform:translateX(-50%) scale(${pop(t, e.pay_t)})"><div class="pill k" style="font-size:52px">${esc(e.pay || 'Paiement à la livraison 🚚')}</div>${e.sub ? `<div class="sub">${esc(e.sub)}</div>` : ''}</div>`;
+  if (t >= e.arrow_t) {
+    const b = Math.abs(Math.sin((t - e.arrow_t) * Math.PI * 2.2)) * 40, o = clamp((t - e.arrow_t) / .2);
+    h += `<div class="shaft" style="top:${1330 + b}px;height:90px;transform:translateX(-50%);opacity:${o}"></div><div class="arrow" style="top:${1410 + b}px;transform:translateX(-50%);opacity:${o}"></div>`;
+  }
+  return screenWrap(e, t, h);
+}
+function caption(t) {
+  const c = S.caps.find(c => c.t <= t && t < c.e); if (!c) return '';
+  const words = c.w.map(w => `<span class="${w.t <= t && t < (w.e2) ? 'on' : ''}">${esc(w.w)}</span>`).join(' ');
+  return `<div class="cap" style="top:${S.cap_y}px">${words}</div>`;
+}
+const R = { badge, stamp, counter, grid, card, cta };
+window.render = function (t) {
+  let h = '';
+  const order = ['counter', 'grid', 'card', 'cta', 'badge', 'stamp'];
+  for (const ty of order) for (const e of S.motion) if (e.type === ty) h += R[ty](e, t);
+  if (!S.hide_caps_in || !S.motion.some(e => S.hide_caps_in.includes(e.type) && e.t0 <= t && t < e.t1)) h += caption(t);
+  if (S.top) h += `<div class="top">${S.top}</div>`;
+  document.getElementById('root').innerHTML = h;
+};
+</script></body></html>

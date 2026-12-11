@@ -108,5 +108,20 @@ Règles de montage :
 
 Les retouches (plans, textes, positions, volume, musique) ne coûtent aucun crédit : modifie `plan.json` et relance le rendu.
 
+### 5. Variante « motion design » (badges, écrans chiffres, karaoké)
+Quand l'utilisateur veut un style pub TikTok animé (personnage qui parle au début, puis sa voix sur des plans et des animations) :
+- Plans parlés : Kling AI Avatar (`kling/ai-avatar-standard`, 10,1 cr/s en 720p) depuis l'image du personnage + l'extrait de voix. Voix entière d'abord (Gemini TTS), puis on découpe les passages face caméra (2-3 s chacun hors accroche) pour ne payer que ceux-là. Ajoute les fichiers générés à `library.json` comme rushes d'un seul plan.
+- Dans `plan.json`, ajoute `"karaoke": {"y": 1590, "words_max": 3}` et `"motion": [...]`. Types :
+  - `badge` `{t, end, color: g|r|b|y|k, text, sub, sub_t, y}` : pastille qui rebondit + petit texte dessous.
+  - `stamp` `{t, end, text, y, rot}` : tampon rouge incliné.
+  - `counter` `{t0, t1, bg: navy|bordeaux, title, steps: [{t, from, to, suffix, dur, label} ou {t, text, label}], icons: {t, n, e, off, step, y}, source}` : écran plein, chiffre jaune qui compte, icônes qui se remplissent.
+  - `grid` `{t0, t1, img, title, items: [{t, e, label, color}], stamp}` : image floutée derrière, icônes une par une, tampon à la fin.
+  - `card` `{t0, t1, img, card_y, pill_y, pills: [{t, text, color}]}` : photo produit dans un cadre blanc incliné, pastilles qui tombent.
+  - `cta` `{t0, t1, img, pill_t, pay_t, arrow_t, pill, pay, sub}` : « COMMANDE MAINTENANT », paiement à la livraison, flèche jaune.
+  Les chemins `img` sont relatifs au dossier de la version (ex. `../../rushes/g_sachet.png`).
+- `motion.py preview <version> 2.0,9.5,…` : images fixes du calque (gratuit, quelques secondes) → vérifie avant le rendu.
+- `motion.py render <version>` : plans + calque capturé image par image (~6 s de calcul par seconde de pub).
+- Les textes des badges ne doivent rien inventer : chiffres et promesses seulement s'ils sont dans le script ou sur l'emballage.
+
 ## Dépendances
 ffmpeg ; `whisper-cli` et le modèle `~/.cache/whisper-cpp/ggml-large-v3-turbo-q5_0.bin` (voir les variables `WHISPER_BIN` et `WHISPER_MODEL`) ; Node + Playwright avec Chromium, pour les sous-titres ; Python 3 + numpy, pour la musique ; le serveur MCP `kie`, pour la voix. S'il manque quelque chose, installe-le, ou dis à l'utilisateur ce qui bloque.
