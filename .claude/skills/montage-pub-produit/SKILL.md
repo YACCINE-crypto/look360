@@ -13,6 +13,17 @@ Scripts dans `scripts/` (lance-les avec `python3 -I`) :
 - `transcribe.py <version>` : whisper.cpp en français, mots horodatés, recalage sur `script.txt` si présent → `words.json` (+ liste des phrases P1, P2…).
 - `render.py check|table|render <version>` : contrôle le plan, affiche le découpage plan par plan, fait le rendu.
 
+## Les 4 styles (l'utilisateur dit juste « fais le style X »)
+| Style | Ce que c'est | Coût Kie typique |
+|---|---|---|
+| **Classique** | Rushes du produit + voix off (fournie ou TTS). Sous-titres mot par mot blancs sur boîte noire, musique douce, CTA vert « Paiement à la livraison », texte du haut optionnel (ex. Noël). Ex. : drone E88 v1/v2. | 0 cr (voix fournie) ou ~5-8 cr de TTS |
+| **Remix** | Comme Classique, mais avec des pubs existantes en rushes : bande floutée (`mask`) sur leurs sous-titres incrustés, on écarte blouses / autres marques / chiffres médicaux. Ex. : ail SwissCare v1/v2. | 0 cr (voix fournie) ou ~5-8 cr |
+| **Témoignage** | Un personnage IA parle face caméra pendant toute la pub, avec sa propre voix (Veo 3.1 Lite, image→vidéo, clips de 8 s), + quelques B-rolls IA. Ex. : pub ail vieilli du tonton. | ~35 cr par clip de 8 s en 1080p (150 en 4K), ~1 clip pour 7 s de texte |
+| **Motion** | Le personnage parle en accroche (Kling Avatar, lèvres sur la voix TTS), puis sa voix continue sur les rushes + motion design : karaoké, badges, écrans chiffres, grille d'icônes, carte produit, CTA flèche (`motion.py`). Retours face caméra courts (2-3 s) au milieu ou à la fin. Ex. : ail vieilli, personnage en robe verte. | voix ~5-8 cr + 10,1 cr par seconde face caméra (ex. accroche 3 s + 2 retours de 2 s ≈ 75 cr) |
+
+Le moins cher avec un personnage : **Motion**, en gardant le face caméra court. **Témoignage** seulement si la pub doit être entièrement face caméra.
+Pour chaque style : annonce le modèle + le prix, attends l'OK, montre le découpage avant le rendu.
+
 ## Règles qui ne bougent pas
 
 1. **Avant toute génération Kie.ai (voix off ou autre) : annonce le modèle + le prix, et attends le OK explicite.**
