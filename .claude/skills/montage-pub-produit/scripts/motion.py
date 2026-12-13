@@ -6,6 +6,8 @@ plan.json garde le même format que render.py (shots, end_card, music) et ajoute
   "motion": [ éléments animés ]  → types : badge, stamp, counter, grid, card, cta (voir SKILL.md)
   "karaoke": {"y": 1560, "words_max": 3}   → sous-titres karaoké (mot dit en jaune)
   "top_text": petite mention en haut (facultatif)
+  "theme": "piment" ou {"kit": "brut", "c1": "#…", …}  → identité visuelle du produit (voir SKILL.md)
+  "grade": filtre ffmpeg d'étalonnage appliqué à tous les plans (ou par plan)
 Le calque est dessiné par motion_overlay.html (fonction render(t)), capturé par Chrome à chaque image
 et incrusté directement sur les plans par ffmpeg.
 """
@@ -19,7 +21,7 @@ CAPTURE = r'''
 const {chromium}=require('playwright');const {spawn}=require('child_process');
 (async()=>{const [,,html,W,H,fps,total,base,out,times,prevdir]=process.argv;
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:+W,height:+H},deviceScaleFactor:1});
-await p.goto('file://'+html);await p.waitForTimeout(400);
+await p.goto('file://'+html);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);
 if(times){for(const t of times.split(',')){await p.evaluate(t=>render(t),+t);await p.screenshot({path:prevdir+'/ov_'+(+t).toFixed(2)+'.png',omitBackground:true});}await b.close();return;}
 const ff=spawn('ffmpeg',['-y','-v','error','-i',base,'-f','image2pipe','-framerate',fps,'-c:v','png','-i','-',
  '-filter_complex','[0:v][1:v]overlay=0:0:format=auto:eof_action=repeat,format=yuv420p[v]','-map','[v]','-r',fps,
@@ -48,7 +50,8 @@ def spec(V):
         return e
     return dict(W=W, H=H, fps=fps, total=total, vdur=vdur, cap_y=k.get('y', 1560), caps=caps,
                 motion=[fix(dict(e)) for e in plan.get('motion', [])], top=plan.get('top_text'),
-                hide_caps_in=k.get('hide_in')), plan, shots, F
+                hide_caps_in=k.get('hide_in'), theme=plan.get('theme'),
+                fontdir='file://' + os.path.join(os.path.dirname(HERE), 'fonts')), plan, shots, F
 
 def page(V, S, T):
     html = os.path.join(T, 'motion.html')
@@ -78,7 +81,7 @@ def render(V):
         rw, rh = x['rush']['w'], x['rush']['h']
         fit = s.get('fit') or ('blur' if abs(rw / rh - W / H) > 0.08 else None)
         out = os.path.join(T, f'seg{i:03d}.mp4')
-        R.seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask')))
+        R.seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask')), s.get('grade', plan.get('grade')))
         parts.append(out); print(f'  plan {i+1}/{len(seq)}', end='\r', flush=True)
     with open(os.path.join(T, 'segs.txt'), 'w') as f:
         for p in parts: f.write(f"file '{p}'\n")

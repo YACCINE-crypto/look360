@@ -103,7 +103,7 @@ def src_size(p):
     r = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', p], capture_output=True, text=True).stdout)['streams'][0]
     return r['width'], r['height']
 
-def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0, mask=None):
+def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0, mask=None, grade=None):
     W, H, fps = F['w'], F['h'], F['fps']
     nf = max(int(round(d * fps)), 1)
     zoom = {'zoom_in': f"1+0.08*on/{nf}", 'zoom_out': f"1.08-0.08*on/{nf}"}.get(move)
@@ -128,6 +128,8 @@ def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0, mask=None
     if mask:  # bande floutée pleine largeur [y, h] : cache des sous-titres déjà incrustés
         my, mh = int(mask[0]), int(mask[1])
         vf = vf[:-3] + f"[m];[m]split[m1][m2];[m2]crop={W}:{mh}:0:{my},boxblur=30:4,eq=brightness=-0.12[mb];[m1][mb]overlay=0:{my}[v]"
+    if grade:  # étalonnage (filtre ffmpeg), ex. 'colorbalance=rs=.12:bs=-.1,eq=saturation=1.15'
+        vf = vf[:-3] + f"[g];[g]{grade},format=yuv420p[v]"
     inp = ['-loop', '1', '-framerate', str(fps), '-t', f'{d:.3f}', '-i', src] if image else ['-ss', f'{a:.3f}', '-t', f'{d:.3f}', '-i', src]
     sh(['ffmpeg', '-y', '-v', 'error', *inp, '-filter_complex', vf, '-map', '[v]', '-t', f'{d:.3f}', '-r', str(fps),
         '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-an', out])
@@ -170,7 +172,7 @@ def render(V):
         x = shots[s['shot']]; img = x['end'] is None; d = s['to'] - s['from']
         rw, rh = (x['rush']['h'], x['rush']['w']) if int(s.get('rotate', 0)) in (90, -90, 270) else (x['rush']['w'], x['rush']['h'])
         fit = s.get('fit') or ('blur' if abs(rw / rh - W / H) > 0.08 else None)
-        out = os.path.join(T, f'seg{i:03d}.mp4'); seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask'))); parts.append(out)
+        out = os.path.join(T, f'seg{i:03d}.mp4'); seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask')), s.get('grade', plan.get('grade'))); parts.append(out)
         print(f'  plan {i+1}/{len(seq)}', end='\r', flush=True)
     with open(os.path.join(T, 'segs.txt'), 'w') as f:
         for p in parts: f.write(f"file '{p}'\n")

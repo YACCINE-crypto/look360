@@ -28,6 +28,37 @@ html,body{margin:0;width:__W__px;height:__H__px;background:transparent;overflow:
 .top{position:absolute;left:50%;transform:translateX(-50%);top:70px;background:rgba(0,0,0,.45);color:#fff;font-weight:700;font-size:28px;line-height:1.25;padding:10px 26px;border-radius:22px;text-align:center;width:max-content}
 .arrow{position:absolute;left:50%;width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-top:90px solid #FFD60A;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
 .shaft{position:absolute;left:50%;width:56px;background:#FFD60A;border-radius:10px}
+
+/* ===== kit « brut » : étiquettes à ombre dure, entrées en glissé, karaoké surligné ===== */
+.kit-brut{font-family:var(--font2),Inter,"Noto Color Emoji",sans-serif}
+.kit-brut .cap{font-family:var(--font),Inter,"Noto Color Emoji",sans-serif;font-weight:400;font-size:104px;letter-spacing:1px;line-height:1.12;-webkit-text-stroke:12px #000}
+.kit-brut .cap .on{display:inline-block;color:var(--hl-fg);background:var(--hl);-webkit-text-stroke:0;padding:0 14px 4px;border-radius:6px;transform:rotate(-2.5deg);box-shadow:7px 7px 0 #000;text-shadow:none}
+.kit-brut .pill{font-family:var(--font),Inter,"Noto Color Emoji",sans-serif;font-weight:400;font-size:76px;letter-spacing:1.5px;border-radius:10px;border:6px solid #000;box-shadow:12px 12px 0 #000;padding:10px 40px 12px;transform:skewX(-8deg)}
+.kit-brut .r{background:var(--c1);color:#fff}
+.kit-brut .o,.kit-brut .g,.kit-brut .y{background:var(--c2);color:#111}
+.kit-brut .k,.kit-brut .b{background:#111;color:var(--light)}
+.kit-brut .c{background:var(--light);color:var(--c1)}
+.kit-brut .sub{margin-top:22px;font-family:var(--font2),Inter,sans-serif;font-weight:400;font-size:38px;color:var(--light);background:#111;padding:8px 22px 10px;border-radius:6px;text-shadow:none;transform:skewX(-8deg)}
+.kit-brut .stamp{font-family:var(--font),Inter,sans-serif;font-weight:400;font-size:112px;letter-spacing:2px;border:9px solid #000;color:var(--c1);background:var(--light);border-radius:12px;box-shadow:14px 14px 0 #000;text-shadow:none;padding:6px 44px 10px}
+.kit-brut .title{font-family:var(--font),Inter,sans-serif;font-weight:400;font-size:84px;letter-spacing:2px;color:var(--light)}
+.kit-brut .title:after{content:"";display:block;margin:18px auto 0;width:160px;height:12px;background:var(--c2);border-radius:6px}
+.kit-brut .big{font-family:var(--font),Inter,sans-serif;font-weight:400;font-size:300px;letter-spacing:0;color:transparent;background:linear-gradient(180deg,var(--big1),var(--big2));-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(10px 10px 0 #000)}
+.kit-brut .lab{font-family:var(--font2),Inter,sans-serif;font-weight:400;color:var(--light)}
+.kit-brut .ico{border-radius:50%;border:5px solid #000;background:rgba(255,255,255,.12)}
+.kit-brut .ico.on{background:var(--c2)}
+.kit-brut .s-dark{background:radial-gradient(95% 50% at 50% 108%,var(--c2) 0%,var(--c1) 38%,transparent 72%),repeating-linear-gradient(-35deg,rgba(255,255,255,.035) 0 26px,transparent 26px 52px),var(--dark)}
+.kit-brut .s-hot{background:radial-gradient(80% 60% at 50% 30%,var(--c2) 0%,transparent 70%),linear-gradient(165deg,var(--c1) 0%,var(--dark) 100%)}
+.kit-brut .tile .sq{border-radius:50%;background:var(--light);border:7px solid #000;box-shadow:10px 10px 0 #000}
+.kit-brut .tile .tl{font-family:var(--font),Inter,sans-serif;font-weight:400;font-size:54px;letter-spacing:1px;background:#111;color:var(--light);padding:4px 18px 6px;border-radius:6px;text-shadow:none}
+.kit-brut .burst{position:absolute;left:50%;width:1500px;height:1500px;margin-left:-750px;border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,var(--c2) 0deg 9deg,var(--c1) 9deg 18deg);opacity:.9;
+ -webkit-mask:radial-gradient(circle,#000 30%,transparent 68%);mask:radial-gradient(circle,#000 30%,transparent 68%)}
+.kit-brut .prod{position:absolute;left:50%;filter:drop-shadow(16px 18px 0 rgba(0,0,0,.85))}
+.kit-brut .prod img{display:block;border-radius:14px;border:7px solid #000}
+.kit-brut .progress{position:absolute;left:0;top:0;height:12px;background:linear-gradient(90deg,var(--c2),var(--c1));box-shadow:0 2px 0 #000}
+.kit-brut .top{top:40px;background:rgba(0,0,0,.6);color:var(--light);border-radius:8px}
+.kit-brut .arrow{border-top-color:var(--c2);filter:drop-shadow(8px 8px 0 #000)}
+.kit-brut .shaft{background:var(--c2);box-shadow:8px 8px 0 #000;border-radius:4px}
 </style></head><body><div id="root"></div>
 <script>
 const S = __SPEC__;
@@ -40,16 +71,43 @@ const fade = (t, ts, te, fi = 0.15, fo = 0.18) => Math.min(clamp((t - ts) / fi),
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
+const PRESETS = {
+  piment: { kit: 'brut', font: 'Anton', font2: 'Archivo Black', c1: '#D62828', c2: '#F77F00', dark: '#140B09',
+            light: '#FFF1DC', hl: '#F77F00', hl_fg: '#111', big1: '#FFD166', big2: '#F77F00', progress: true },
+};
+const TH = Object.assign({ kit: 'classic' }, typeof S.theme === 'string' ? PRESETS[S.theme] : (S.theme && S.theme.preset ? Object.assign({}, PRESETS[S.theme.preset], S.theme) : S.theme));
+const BRUT = TH.kit === 'brut';
+(function () {
+  const st = document.createElement('style'), fd = S.fontdir || '';
+  st.textContent = `@font-face{font-family:'Anton';src:url('${fd}/Anton.woff2') format('woff2')}
+@font-face{font-family:'Archivo Black';src:url('${fd}/ArchivoBlack.woff2') format('woff2')}`;
+  document.head.appendChild(st);
+  const b = document.body; b.className = 'kit-' + TH.kit;
+  const v = { font: TH.font, font2: TH.font2, c1: TH.c1, c2: TH.c2, dark: TH.dark, light: TH.light, hl: TH.hl, 'hl-fg': TH.hl_fg, big1: TH.big1, big2: TH.big2 };
+  for (const k in v) if (v[k]) b.style.setProperty('--' + k, /font/.test(k) ? `'${v[k]}'` : v[k]);
+})();
+const slide = (t, ts, d = 0.32) => { const x = clamp((t - ts) / d); return x <= 0 ? 0 : back(x); };
+
 function badge(e, t) {
   const end = e.end ?? e.t + 2.2; if (t < e.t || t >= end) return '';
   const s = pop(t, e.t), o = fade(t, e.t, end, .08);
   const subO = clamp((t - (e.sub_t ?? e.t + .25)) / .2);
+  if (BRUT) {
+    const dir = (e._i ?? 0) % 2 ? 1 : -1, k = slide(t, e.t), out = clamp((t - (end - .14)) / .14);
+    const dx = dir * 1100 * (1 - k) - dir * 1100 * out * out, rot = (e.rot ?? (dir < 0 ? -2.5 : 2.5));
+    return `<div class="badge" style="top:${e.y ?? 880}px;transform:translateX(calc(-50% + ${dx}px)) rotate(${rot}deg)">
+    <div class="pill ${e.color || 'r'}">${esc(e.text)}</div>${e.sub ? `<div class="sub" style="opacity:${subO}">${esc(e.sub)}</div>` : ''}</div>`;
+  }
   return `<div class="badge" style="top:${e.y ?? 880}px;transform:translateX(-50%) scale(${s});opacity:${o}">
     <div class="pill ${e.color || 'g'}">${esc(e.text)}</div>${e.sub ? `<div class="sub" style="opacity:${subO}">${esc(e.sub)}</div>` : ''}</div>`;
 }
 function stamp(e, t) {
   const end = e.end ?? 1e9; if (t < e.t || t >= end) return '';
   const x = clamp((t - e.t) / .22), s = 1.9 - .9 * outc(x);
+  if (BRUT) {
+    const sh = t - e.t < .45 ? Math.sin((t - e.t) * 70) * 14 * (1 - clamp((t - e.t) / .45)) : 0;
+    return `<div class="stamp" style="top:${e.y ?? 900}px;transform:translateX(calc(-50% + ${sh}px)) rotate(${e.rot ?? -6}deg) scale(${s});opacity:${Math.min(1, x * 1.6)}">${esc(e.text)}</div>`;
+  }
   return `<div class="stamp" style="top:${e.y ?? 900}px;transform:translateX(-50%) rotate(${e.rot ?? -10}deg) scale(${s});opacity:${Math.min(1, x * 1.6)}">${esc(e.text)}</div>`;
 }
 function screenWrap(e, t, inner, bg) {
@@ -67,8 +125,9 @@ function counter(e, t) {
     if (st.text) txt = esc(st.text);
     else txt = fmt((st.from ?? 0) + ((st.to) - (st.from ?? 0)) * outc(k)) + (st.suffix || '');
     const s = st.text ? pop(t, st.t) : 1;
-    h += `<div class="big" style="top:${e.big_y ?? 620}px;transform:scale(${s})">${txt}</div>`;
-    if (st.label) h += `<div class="lab" style="top:${(e.big_y ?? 620) + 300}px;opacity:${clamp((t - st.t - .3) / .25)}">${esc(st.label)}</div>`;
+    const bt = BRUT ? `translateY(${(1 - slide(t, st.t, .35)) * 260}px) rotate(-3deg) scale(${.85 + .15 * s})` : `scale(${s})`;
+    h += `<div class="big" style="top:${e.big_y ?? 620}px;transform:${bt}">${txt}</div>`;
+    if (st.label) h += `<div class="lab" style="top:${(e.big_y ?? 620) + (BRUT ? 400 : 300)}px;opacity:${clamp((t - st.t - .3) / .25)}">${esc(st.label)}</div>`;
   }
   if (e.icons) {
     const I = e.icons; let row = '';
@@ -79,17 +138,18 @@ function counter(e, t) {
     h += `<div class="icons" style="top:${I.y ?? 1180}px">${row}</div>`;
   }
   if (e.source) h += `<div class="lab" style="top:1440px;font-size:30px;font-weight:600;opacity:.8">${esc(e.source)}</div>`;
-  return screenWrap(e, t, h, e.bg || 'navy');
+  return screenWrap(e, t, h, BRUT ? ({ navy: 's-dark', bordeaux: 's-hot' }[e.bg || 'navy'] || e.bg) : (e.bg || 'navy'));
 }
 function grid(e, t) {
   if (t < e.t0 || t >= e.t1) return '';
-  let h = `<div class="bgimg" style="background-image:url('${e.img}')"></div>`;
+  let h = BRUT ? `<div class="full s-dark"></div>` : `<div class="bgimg" style="background-image:url('${e.img}')"></div>`;
   if (e.title) h += `<div class="title" style="top:330px">${esc(e.title)}</div>`;
   const n = e.items.length, cols = 2;
   e.items.forEach((it, i) => {
     if (t < it.t) return;
     const c = i % cols, r = Math.floor(i / cols), x = (W / 2) + (c ? 40 : -400), y = 520 + r * 380;
-    h += `<div class="tile" style="left:${x}px;top:${y}px;transform:scale(${pop(t, it.t)})"><div class="sq ${it.color || 'b'}">${it.e}</div><div class="tl">${esc(it.label)}</div></div>`;
+    const tt = BRUT ? `translateY(${-(1 - slide(t, it.t, .4)) * 700}px) rotate(${(i % 2 ? 4 : -4) * (1 - clamp((t - it.t) / .4))}deg)` : `scale(${pop(t, it.t)})`;
+    h += `<div class="tile" style="left:${x}px;top:${y}px;transform:${tt}"><div class="sq ${it.color || 'b'}">${it.e}</div><div class="tl">${esc(it.label)}</div></div>`;
   });
   if (e.stamp) h += stamp(Object.assign({ y: 820 }, e.stamp), t);
   return screenWrap(e, t, h);
@@ -97,6 +157,17 @@ function grid(e, t) {
 function card(e, t) {
   if (t < e.t0 || t >= e.t1) return '';
   const x = clamp((t - e.t0) / .45);
+  if (BRUT) {
+    const rot = (t - e.t0) * 14, bob = Math.sin((t - e.t0) * 2.4) * 12, cy = e.card_y ?? 200;
+    let h = `<div class="full s-dark"></div><div class="burst" style="top:${cy + 330 - 750}px;transform:rotate(${rot}deg) scale(${.4 + .6 * outc(x)})"></div>`;
+    h += `<div class="prod" style="top:${cy + bob}px;transform:translateX(-50%) rotate(${-4 * outc(x)}deg) scale(${.55 + .45 * back(x)})"><img src="${e.img}" style="width:${e.card_w ?? 600}px"></div>`;
+    (e.pills || []).forEach((p, i) => {
+      if (t < p.t) return;
+      const dir = i % 2 ? 1 : -1, k = slide(t, p.t, .3), dx = dir * 1100 * (1 - k);
+      h += `<div class="badge" style="top:${(e.pill_y ?? 1000) + i * 128}px;transform:translateX(calc(-50% + ${dx}px)) rotate(${dir * 2.5}deg)"><div class="pill ${p.color || 'r'}" style="font-size:58px;padding:6px 34px 8px">${esc(p.text)}</div></div>`;
+    });
+    return screenWrap(e, t, h);
+  }
   let h = `<div class="bgimg" style="background-image:url('${e.img}')"></div>`;
   h += `<div class="card" style="top:${e.card_y ?? 230}px;transform:translateX(-50%) rotate(${-5 * outc(x)}deg) scale(${.6 + .4 * back(x)})"><img src="${e.img}"></div>`;
   (e.pills || []).forEach((p, i) => {
@@ -108,6 +179,19 @@ function card(e, t) {
 }
 function cta(e, t) {
   if (t < e.t0 || t >= e.t1) return '';
+  if (BRUT) {
+    const x = clamp((t - e.t0) / .4), bob = Math.sin((t - e.t0) * 2.6) * 10;
+    let h = `<div class="full s-hot"></div><div class="burst" style="top:${520 - 750}px;transform:rotate(${(t - e.t0) * 18}deg) scale(${.5 + .5 * outc(x)})"></div>`;
+    h += `<div class="prod" style="top:${180 + bob}px;transform:translateX(-50%) rotate(-3deg) scale(${.5 + .32 * back(x)})"><img src="${e.img}" style="width:${e.card_w ?? 600}px"></div>`;
+    if (t >= e.pill_t) { const pu = 1 + .04 * Math.sin((t - e.pill_t) * 7);
+      h += `<div class="badge" style="top:1000px;transform:translateX(-50%) scale(${pop(t, e.pill_t) * pu})"><div class="pill o" style="font-size:88px">${esc(e.pill || 'COMMANDE MAINTENANT')}</div></div>`; }
+    if (t >= e.pay_t) h += `<div class="badge" style="top:1170px;transform:translateX(calc(-50% + ${-1100 * (1 - slide(t, e.pay_t))}px)) rotate(-2deg)"><div class="pill c" style="font-size:56px">${esc(e.pay || 'Paiement à la livraison 🚚')}</div>${e.sub ? `<div class="sub">${esc(e.sub)}</div>` : ''}</div>`;
+    if (t >= e.arrow_t) {
+      const bb = Math.abs(Math.sin((t - e.arrow_t) * Math.PI * 2.2)) * 40, o = clamp((t - e.arrow_t) / .2);
+      h += `<div class="shaft" style="top:${1340 + bb}px;height:90px;transform:translateX(-50%);opacity:${o}"></div><div class="arrow" style="top:${1420 + bb}px;transform:translateX(-50%);opacity:${o}"></div>`;
+    }
+    return screenWrap(e, t, h);
+  }
   let h = `<div class="bgimg" style="background-image:url('${e.img}');filter:blur(18px) brightness(.6)"></div>`;
   h += `<div class="card" style="top:200px;transform:translateX(-50%) rotate(-3deg) scale(.82)"><img src="${e.img}"></div>`;
   if (t >= e.pill_t) h += `<div class="badge" style="top:1010px;transform:translateX(-50%) scale(${pop(t, e.pill_t)})"><div class="pill g" style="font-size:66px">${esc(e.pill || 'COMMANDE MAINTENANT')}</div></div>`;
@@ -124,10 +208,12 @@ function caption(t) {
   return `<div class="cap" style="top:${S.cap_y}px">${words}</div>`;
 }
 const R = { badge, stamp, counter, grid, card, cta };
+S.motion.filter(e => e.type === 'badge').forEach((e, i) => { e._i = i; });
 window.render = function (t) {
   let h = '';
   const order = ['counter', 'grid', 'card', 'cta', 'badge', 'stamp'];
   for (const ty of order) for (const e of S.motion) if (e.type === ty) h += R[ty](e, t);
+  if (BRUT && TH.progress !== false) h += `<div class="progress" style="width:${(t / S.total) * W}px"></div>`;
   if (!S.hide_caps_in || !S.motion.some(e => S.hide_caps_in.includes(e.type) && e.t0 <= t && t < e.t1)) h += caption(t);
   if (S.top) h += `<div class="top">${S.top}</div>`;
   document.getElementById('root').innerHTML = h;

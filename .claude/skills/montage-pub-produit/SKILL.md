@@ -132,7 +132,13 @@ Quand l'utilisateur veut un style pub TikTok animé (personnage qui parle au dé
   Les chemins `img` sont relatifs au dossier de la version (ex. `../../rushes/g_sachet.png`).
 - `motion.py preview <version> 2.0,9.5,…` : images fixes du calque (gratuit, quelques secondes) → vérifie avant le rendu.
 - `motion.py render <version>` : plans + calque capturé image par image (~6 s de calcul par seconde de pub).
+- **Identité visuelle propre à chaque produit (obligatoire)** : un nouveau produit ne reprend jamais l'habillage d'une pub déjà faite. Choisis `"theme"` dans `plan.json` :
+  - `"classic"` (défaut) : pastilles arrondies qui rebondissent, Inter, karaoké jaune, écrans bleu nuit / bordeaux, carte produit en cadre blanc.
+  - `"piment"` : kit `brut`, étiquettes inclinées à ombre dure qui glissent depuis les côtés, police Anton, karaoké surligné orange, tampon autocollant, écrans charbon avec lueur de flamme, carte produit sur rayons tournants, barre de progression en haut.
+  - Thème sur mesure : `{"kit": "brut" ou "classic", "font": "Anton", "font2": "Archivo Black", "c1": "#…", "c2": "#…", "dark": "#…", "light": "#…", "hl": "#…", "hl_fg": "#…", "big1": "#…", "big2": "#…", "progress": true}` (ou `{"preset": "piment", "c1": …}` pour partir d'un thème). Prends les couleurs de l'emballage du produit. Couleurs des badges en kit brut : `r` (c1), `o` (c2), `k` (noir), `c` (clair).
+  - Varie aussi les rushes : n'enchaîne pas les mêmes B-rolls IA d'une pub à l'autre. Si tu en réutilises, étalonne-les aux couleurs du produit avec `"grade"` (filtre ffmpeg, par plan ou global, ex. `colorbalance=rs=.14:bs=-.16,eq=saturation=1.2`).
+  - Annonce le thème choisi (couleurs, police, animations) dans le découpage, avant le rendu.
 - Les textes des badges ne doivent rien inventer : chiffres et promesses seulement s'ils sont dans le script ou sur l'emballage.
 
 ## Dépendances
-ffmpeg ; `whisper-cli` et le modèle `~/.cache/whisper-cpp/ggml-large-v3-turbo-q5_0.bin` (voir les variables `WHISPER_BIN` et `WHISPER_MODEL`) ; Node + Playwright avec Chromium, pour les sous-titres ; Python 3 + numpy, pour la musique ; le serveur MCP `kie`, pour la voix. S'il manque quelque chose, installe-le, ou dis à l'utilisateur ce qui bloque.
+ffmpeg ; polices Anton et Archivo Black dans `fonts/` (licence OFL, fournies) ; `whisper-cli` et le modèle `~/.cache/whisper-cpp/ggml-large-v3-turbo-q5_0.bin` (voir les variables `WHISPER_BIN` et `WHISPER_MODEL`) ; Node + Playwright avec Chromium, pour les sous-titres ; Python 3 + numpy, pour la musique ; le serveur MCP `kie`, pour la voix. S'il manque quelque chose, installe-le, ou dis à l'utilisateur ce qui bloque.
