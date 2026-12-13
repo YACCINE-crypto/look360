@@ -103,7 +103,7 @@ def src_size(p):
     r = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', p], capture_output=True, text=True).stdout)['streams'][0]
     return r['width'], r['height']
 
-def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0, mask=None, grade=None):
+def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0, mask=None, grade=None, fx=None):
     W, H, fps = F['w'], F['h'], F['fps']
     nf = max(int(round(d * fps)), 1)
     zoom = {'zoom_in': f"1+0.08*on/{nf}", 'zoom_out': f"1.08-0.08*on/{nf}"}.get(move)
@@ -124,13 +124,19 @@ def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0, mask=None
     else:
         vf = f"[0:v]fps={fps}," + frame(W, H, 'cover').replace('{W}', str(W)).replace('{H}', str(H)) + ",setsar=1,format=yuv420p[v]"
     rot = {90: 'transpose=1,', -90: 'transpose=2,', 270: 'transpose=2,', 180: 'hflip,vflip,'}.get(int(rotate or 0), '')
-    vf = vf.replace('[0:v]', '[0:v]' + rot, 1)
+    fx = fx or {}; sp = float(fx.get('speed', 1) or 1); pre = ''
+    if fx.get('flip'): pre += 'hflip,'
+    if fx.get('punch'):  # [cx, cy, z] : recadrage serré centré sur (cx, cy) en fractions de l'image
+        cx, cy, z = fx['punch']
+        pre += f"crop=iw/{z}:ih/{z}:max(0\\,min(iw-iw/{z}\\,iw*{cx}-iw/{z}/2)):max(0\\,min(ih-ih/{z}\\,ih*{cy}-ih/{z}/2)),"
+    if sp != 1 and not image: pre += f'setpts=(PTS-STARTPTS)/{sp},'
+    vf = vf.replace('[0:v]', '[0:v]' + rot + pre, 1)
     if mask:  # bande floutée pleine largeur [y, h] : cache des sous-titres déjà incrustés
         my, mh = int(mask[0]), int(mask[1])
         vf = vf[:-3] + f"[m];[m]split[m1][m2];[m2]crop={W}:{mh}:0:{my},boxblur=30:4,eq=brightness=-0.12[mb];[m1][mb]overlay=0:{my}[v]"
     if grade:  # étalonnage (filtre ffmpeg), ex. 'colorbalance=rs=.12:bs=-.1,eq=saturation=1.15'
         vf = vf[:-3] + f"[g];[g]{grade},format=yuv420p[v]"
-    inp = ['-loop', '1', '-framerate', str(fps), '-t', f'{d:.3f}', '-i', src] if image else ['-ss', f'{a:.3f}', '-t', f'{d:.3f}', '-i', src]
+    inp = ['-loop', '1', '-framerate', str(fps), '-t', f'{d:.3f}', '-i', src] if image else ['-ss', f'{a:.3f}', '-t', f'{d * sp + 0.05:.3f}', '-i', src]
     sh(['ffmpeg', '-y', '-v', 'error', *inp, '-filter_complex', vf, '-map', '[v]', '-t', f'{d:.3f}', '-r', str(fps),
         '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-an', out])
 
@@ -172,7 +178,7 @@ def render(V):
         x = shots[s['shot']]; img = x['end'] is None; d = s['to'] - s['from']
         rw, rh = (x['rush']['h'], x['rush']['w']) if int(s.get('rotate', 0)) in (90, -90, 270) else (x['rush']['w'], x['rush']['h'])
         fit = s.get('fit') or ('blur' if abs(rw / rh - W / H) > 0.08 else None)
-        out = os.path.join(T, f'seg{i:03d}.mp4'); seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask')), s.get('grade', plan.get('grade'))); parts.append(out)
+        out = os.path.join(T, f'seg{i:03d}.mp4'); seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask')), s.get('grade', plan.get('grade')), s.get('fx')); parts.append(out)
         print(f'  plan {i+1}/{len(seq)}', end='\r', flush=True)
     with open(os.path.join(T, 'segs.txt'), 'w') as f:
         for p in parts: f.write(f"file '{p}'\n")

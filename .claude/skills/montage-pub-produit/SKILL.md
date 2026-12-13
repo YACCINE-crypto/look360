@@ -137,6 +137,8 @@ Quand l'utilisateur veut un style pub TikTok animé (personnage qui parle au dé
   - `"piment"` : kit `brut`, étiquettes inclinées à ombre dure qui glissent depuis les côtés, police Anton, karaoké surligné orange, tampon autocollant, écrans charbon avec lueur de flamme, carte produit sur rayons tournants, barre de progression en haut.
   - Thème sur mesure : `{"kit": "brut" ou "classic", "font": "Anton", "font2": "Archivo Black", "c1": "#…", "c2": "#…", "dark": "#…", "light": "#…", "hl": "#…", "hl_fg": "#…", "big1": "#…", "big2": "#…", "progress": true}` (ou `{"preset": "piment", "c1": …}` pour partir d'un thème). Prends les couleurs de l'emballage du produit. Couleurs des badges en kit brut : `r` (c1), `o` (c2), `k` (noir), `c` (clair).
   - Varie aussi les rushes : n'enchaîne pas les mêmes B-rolls IA d'une pub à l'autre. Si tu en réutilises, étalonne-les aux couleurs du produit avec `"grade"` (filtre ffmpeg, par plan ou global, ex. `colorbalance=rs=.14:bs=-.16,eq=saturation=1.2`).
+  - Remix d'un rush déjà utilisé : `"fx": {"flip": true, "speed": 0.75, "punch": [cx, cy, z]}` par plan (miroir, ralenti, recadrage serré centré sur cx, cy en fractions, zoom z). Pas de `flip` s'il y a du texte à l'image (il serait à l'envers). Un `punch` déplace les sous-titres incrustés : recalcule `mask` (y' = (y - cy·1920)·z + 960) ou cadre-les hors champ.
+  - Ne place jamais un rush réutilisé au même moment du texte que dans la pub d'origine : prends d'autres passages, d'autres phrases.
   - Annonce le thème choisi (couleurs, police, animations) dans le découpage, avant le rendu.
 - Les textes des badges ne doivent rien inventer : chiffres et promesses seulement s'ils sont dans le script ou sur l'emballage.
 

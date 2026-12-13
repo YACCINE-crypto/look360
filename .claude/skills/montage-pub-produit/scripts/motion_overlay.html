@@ -126,7 +126,7 @@ function counter(e, t) {
     else txt = fmt((st.from ?? 0) + ((st.to) - (st.from ?? 0)) * outc(k)) + (st.suffix || '');
     const s = st.text ? pop(t, st.t) : 1;
     const bt = BRUT ? `translateY(${(1 - slide(t, st.t, .35)) * 260}px) rotate(-3deg) scale(${.85 + .15 * s})` : `scale(${s})`;
-    h += `<div class="big" style="top:${e.big_y ?? 620}px;transform:${bt}">${txt}</div>`;
+    h += `<div class="big" style="top:${e.big_y ?? 620}px;transform:${bt}${st.size ? `;font-size:${st.size}px` : ''}">${txt}</div>`;
     if (st.label) h += `<div class="lab" style="top:${(e.big_y ?? 620) + (BRUT ? 400 : 300)}px;opacity:${clamp((t - st.t - .3) / .25)}">${esc(st.label)}</div>`;
   }
   if (e.icons) {

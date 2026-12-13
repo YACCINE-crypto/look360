@@ -81,7 +81,7 @@ def render(V):
         rw, rh = x['rush']['w'], x['rush']['h']
         fit = s.get('fit') or ('blur' if abs(rw / rh - W / H) > 0.08 else None)
         out = os.path.join(T, f'seg{i:03d}.mp4')
-        R.seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask')), s.get('grade', plan.get('grade')))
+        R.seg(x['file'], out, s.get('in', x['start']), d, F, s.get('move'), img, fit, s.get('rotate', 0), s.get('mask', plan.get('mask')), s.get('grade', plan.get('grade')), s.get('fx'))
         parts.append(out); print(f'  plan {i+1}/{len(seq)}', end='\r', flush=True)
     with open(os.path.join(T, 'segs.txt'), 'w') as f:
         for p in parts: f.write(f"file '{p}'\n")
