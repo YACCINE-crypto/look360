@@ -59,6 +59,29 @@ html,body{margin:0;width:__W__px;height:__H__px;background:transparent;overflow:
 .kit-brut .top{top:40px;background:rgba(0,0,0,.6);color:var(--light);border-radius:8px}
 .kit-brut .arrow{border-top-color:var(--c2);filter:drop-shadow(8px 8px 0 #000)}
 .kit-brut .shaft{background:var(--c2);box-shadow:8px 8px 0 #000;border-radius:4px}
+/* ===== kit « doux » : stickers arrondis façon UGC/TikTok, police ronde, fonds crème ===== */
+.kit-doux{font-family:var(--font),Inter,"Noto Color Emoji",sans-serif}
+.kit-doux .cap{font-family:var(--font),Inter,"Noto Color Emoji",sans-serif;font-weight:700;font-size:82px;text-transform:none;letter-spacing:0;line-height:1.12;-webkit-text-stroke:11px #1b1410;text-shadow:0 5px 0 rgba(0,0,0,.35)}
+.kit-doux .cap .on{color:var(--hl)}
+.kit-doux .pill{font-family:var(--font),Inter,"Noto Color Emoji",sans-serif;font-weight:700;font-size:64px;letter-spacing:0;border-radius:40px;border:0;padding:16px 42px 20px;box-shadow:0 10px 0 rgba(0,0,0,.18),0 22px 40px rgba(0,0,0,.28)}
+.kit-doux .w,.kit-doux .g{background:#fff;color:var(--dark)}
+.kit-doux .o,.kit-doux .y{background:var(--c2);color:#fff}
+.kit-doux .r{background:var(--c1);color:#fff}
+.kit-doux .c{background:var(--light);color:var(--c1)}
+.kit-doux .k,.kit-doux .b{background:var(--dark);color:var(--light)}
+.kit-doux .sub{font-family:var(--font),Inter,sans-serif;font-weight:600;font-size:40px;margin-top:16px;background:rgba(27,20,16,.78);color:#fff;padding:8px 24px 10px;border-radius:24px;text-shadow:none}
+.kit-doux .s-cream{background:radial-gradient(70% 45% at 80% 12%,rgba(255,138,61,.35) 0%,transparent 70%),radial-gradient(70% 45% at 10% 92%,rgba(200,74,42,.28) 0%,transparent 70%),var(--light)}
+.kit-doux .title{font-family:var(--font),Inter,sans-serif;font-weight:700;font-size:70px;letter-spacing:0;text-transform:none;color:var(--dark);text-shadow:none}
+.kit-doux .big{font-family:var(--font),Inter,sans-serif;font-weight:700;font-size:280px;letter-spacing:-4px;color:transparent;background:linear-gradient(180deg,var(--big1),var(--big2));-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 12px 0 rgba(0,0,0,.12))}
+.kit-doux .lab{font-family:var(--font),Inter,sans-serif;font-weight:600;color:var(--dark);text-shadow:none}
+.kit-doux .tile .sq{border-radius:60px;background:#fff;box-shadow:0 10px 0 rgba(0,0,0,.08),0 24px 44px rgba(0,0,0,.16)}
+.kit-doux .tile .tl{font-family:var(--font),Inter,sans-serif;font-weight:700;font-size:50px;color:var(--dark);text-shadow:none}
+.kit-doux .prod{position:absolute;left:50%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.35))}
+.kit-doux .prod img{display:block;border-radius:30px}
+.kit-doux .top{top:40px;background:rgba(27,20,16,.45);font-size:26px;border-radius:20px}
+.cartdot{position:absolute;width:150px;height:150px;border-radius:50%;background:var(--c2,#FF7A1A);display:flex;align-items:center;justify-content:center;font-size:84px;box-shadow:0 0 0 10px rgba(255,255,255,.85),0 18px 40px rgba(0,0,0,.4)}
+.cartlab{position:absolute;font-family:var(--font),Inter,"Noto Color Emoji",sans-serif;font-weight:700;font-size:54px;color:#fff;background:var(--c2,#FF7A1A);padding:10px 30px 14px;border-radius:34px;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+
 </style></head><body><div id="root"></div>
 <script>
 const S = __SPEC__;
@@ -72,26 +95,38 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 const PRESETS = {
+  maison: { kit: 'doux', font: 'Fredoka', c1: '#C84A2A', c2: '#FF7A1A', dark: '#2B1D16', light: '#FFF4E6',
+            hl: '#FF8A3D', big1: '#FF8A3D', big2: '#C84A2A' },
   piment: { kit: 'brut', font: 'Anton', font2: 'Archivo Black', c1: '#D62828', c2: '#F77F00', dark: '#140B09',
             light: '#FFF1DC', hl: '#F77F00', hl_fg: '#111', big1: '#FFD166', big2: '#F77F00', progress: true },
 };
 const TH = Object.assign({ kit: 'classic' }, typeof S.theme === 'string' ? PRESETS[S.theme] : (S.theme && S.theme.preset ? Object.assign({}, PRESETS[S.theme.preset], S.theme) : S.theme));
-const BRUT = TH.kit === 'brut';
+const BRUT = TH.kit === 'brut', DOUX = TH.kit === 'doux';
 (function () {
   const st = document.createElement('style'), fd = S.fontdir || '';
   st.textContent = `@font-face{font-family:'Anton';src:url('${fd}/Anton.woff2') format('woff2')}
-@font-face{font-family:'Archivo Black';src:url('${fd}/ArchivoBlack.woff2') format('woff2')}`;
+@font-face{font-family:'Archivo Black';src:url('${fd}/ArchivoBlack.woff2') format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:600;src:url('${fd}/Fredoka-600.woff2') format('woff2')}
+@font-face{font-family:'Fredoka';font-weight:700;src:url('${fd}/Fredoka-700.woff2') format('woff2')}`;
   document.head.appendChild(st);
   const b = document.body; b.className = 'kit-' + TH.kit;
   const v = { font: TH.font, font2: TH.font2, c1: TH.c1, c2: TH.c2, dark: TH.dark, light: TH.light, hl: TH.hl, 'hl-fg': TH.hl_fg, big1: TH.big1, big2: TH.big2 };
   for (const k in v) if (v[k]) b.style.setProperty('--' + k, /font/.test(k) ? `'${v[k]}'` : v[k]);
 })();
+const spring = (t, ts) => { const x = (t - ts); if (x <= 0) return 0; return 1 - Math.exp(-x * 9) * Math.cos(x * 22); };
 const slide = (t, ts, d = 0.32) => { const x = clamp((t - ts) / d); return x <= 0 ? 0 : back(x); };
 
 function badge(e, t) {
   const end = e.end ?? e.t + 2.2; if (t < e.t || t >= end) return '';
   const s = pop(t, e.t), o = fade(t, e.t, end, .08);
   const subO = clamp((t - (e.sub_t ?? e.t + .25)) / .2);
+  if (DOUX) {
+    const k = spring(t, e.t), out = clamp((t - (end - .16)) / .16), sc = Math.max(0, k) * (1 - out);
+    const rot = e.rot ?? ((e._i ?? 0) % 2 ? 3 : -3), wob = Math.sin((t - e.t) * 3) * 1.2;
+    const left = e.x != null ? `left:${e.x}px;` : '';
+    return `<div class="badge" style="top:${e.y ?? 880}px;${left}transform:translateX(-50%) rotate(${rot + wob}deg) scale(${sc})">
+    <div class="pill ${e.color || 'w'}">${esc(e.text)}</div>${e.sub ? `<div class="sub" style="opacity:${subO}">${esc(e.sub)}</div>` : ''}</div>`;
+  }
   if (BRUT) {
     const dir = (e._i ?? 0) % 2 ? 1 : -1, k = slide(t, e.t), out = clamp((t - (end - .14)) / .14);
     const dx = dir * 1100 * (1 - k) - dir * 1100 * out * out, rot = (e.rot ?? (dir < 0 ? -2.5 : 2.5));
@@ -125,7 +160,7 @@ function counter(e, t) {
     if (st.text) txt = esc(st.text);
     else txt = fmt((st.from ?? 0) + ((st.to) - (st.from ?? 0)) * outc(k)) + (st.suffix || '');
     const s = st.text ? pop(t, st.t) : 1;
-    const bt = BRUT ? `translateY(${(1 - slide(t, st.t, .35)) * 260}px) rotate(-3deg) scale(${.85 + .15 * s})` : `scale(${s})`;
+    const bt = DOUX ? `scale(${Math.max(0, spring(t, st.t))})` : BRUT ? `translateY(${(1 - slide(t, st.t, .35)) * 260}px) rotate(-3deg) scale(${.85 + .15 * s})` : `scale(${s})`;
     h += `<div class="big" style="top:${e.big_y ?? 620}px;transform:${bt}${st.size ? `;font-size:${st.size}px` : ''}">${txt}</div>`;
     if (st.label) h += `<div class="lab" style="top:${(e.big_y ?? 620) + (BRUT ? 400 : 300)}px;opacity:${clamp((t - st.t - .3) / .25)}">${esc(st.label)}</div>`;
   }
@@ -138,17 +173,17 @@ function counter(e, t) {
     h += `<div class="icons" style="top:${I.y ?? 1180}px">${row}</div>`;
   }
   if (e.source) h += `<div class="lab" style="top:1440px;font-size:30px;font-weight:600;opacity:.8">${esc(e.source)}</div>`;
-  return screenWrap(e, t, h, BRUT ? ({ navy: 's-dark', bordeaux: 's-hot' }[e.bg || 'navy'] || e.bg) : (e.bg || 'navy'));
+  return screenWrap(e, t, h, DOUX ? 's-cream' : BRUT ? ({ navy: 's-dark', bordeaux: 's-hot' }[e.bg || 'navy'] || e.bg) : (e.bg || 'navy'));
 }
 function grid(e, t) {
   if (t < e.t0 || t >= e.t1) return '';
-  let h = BRUT ? `<div class="full s-dark"></div>` : `<div class="bgimg" style="background-image:url('${e.img}')"></div>`;
+  let h = DOUX ? `<div class="full s-cream"></div>` : BRUT ? `<div class="full s-dark"></div>` : `<div class="bgimg" style="background-image:url('${e.img}')"></div>`;
   if (e.title) h += `<div class="title" style="top:330px">${esc(e.title)}</div>`;
   const n = e.items.length, cols = 2;
   e.items.forEach((it, i) => {
     if (t < it.t) return;
     const c = i % cols, r = Math.floor(i / cols), x = (W / 2) + (c ? 40 : -400), y = 520 + r * 380;
-    const tt = BRUT ? `translateY(${-(1 - slide(t, it.t, .4)) * 700}px) rotate(${(i % 2 ? 4 : -4) * (1 - clamp((t - it.t) / .4))}deg)` : `scale(${pop(t, it.t)})`;
+    const tt = DOUX ? `scale(${Math.max(0, spring(t, it.t))}) rotate(${i % 2 ? 3 : -3}deg)` : BRUT ? `translateY(${-(1 - slide(t, it.t, .4)) * 700}px) rotate(${(i % 2 ? 4 : -4) * (1 - clamp((t - it.t) / .4))}deg)` : `scale(${pop(t, it.t)})`;
     h += `<div class="tile" style="left:${x}px;top:${y}px;transform:${tt}"><div class="sq ${it.color || 'b'}">${it.e}</div><div class="tl">${esc(it.label)}</div></div>`;
   });
   if (e.stamp) h += stamp(Object.assign({ y: 820 }, e.stamp), t);
@@ -177,8 +212,31 @@ function card(e, t) {
   });
   return screenWrap(e, t, h);
 }
+function cartArrow(t, ts, x0, y0, col = '#fff') {
+  // flèche courbe qui part du centre et descend vers le caddie en bas à gauche
+  const o = clamp((t - ts) / .25), dash = 1 - clamp((t - ts) / .5), b = Math.sin((t - ts) * 6) * 10;
+  return `<svg class="abs" style="left:0;top:0;opacity:${o}" width="${W}" height="${H}"><defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="${col}"/></marker></defs>
+  <path d="M${W / 2 + 40},${y0 - 420 + b} C ${W / 2 - 60},${y0 - 120} ${x0 + 260},${y0 - 260} ${x0 + 120},${y0 - 120 + b}" fill="none" stroke="${col}" stroke-width="22" stroke-linecap="round" stroke-dasharray="1400" stroke-dashoffset="${1400 * dash}" marker-end="url(#ah)" style="filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))"/></svg>`;
+}
+function cart(e, t) {
+  const end = e.end ?? 1e9; if (t < e.t || t >= end) return '';
+  const x0 = e.x ?? 150, y0 = e.y ?? 1700, k = Math.max(0, spring(t, e.t + .25)), pu = 1 + .07 * Math.sin((t - e.t) * 8);
+  let h = cartArrow(t, e.t, x0, y0, e.col);
+  h += `<div class="cartdot" style="left:${x0 - 75}px;top:${y0 - 75}px;transform:scale(${k * pu})">🛒</div>`;
+  if (e.text) h += `<div class="cartlab" style="left:${x0 + 100}px;top:${y0 - 52}px;transform:scale(${Math.max(0, spring(t, e.t + .45))});transform-origin:0 50%">${esc(e.text)}</div>`;
+  return h;
+}
 function cta(e, t) {
   if (t < e.t0 || t >= e.t1) return '';
+  if (DOUX) {
+    const x = clamp((t - e.t0) / .4), bob = Math.sin((t - e.t0) * 2.4) * 10;
+    let h = `<div class="full s-cream"></div>`;
+    h += `<div class="prod" style="top:${200 + bob}px;transform:translateX(-50%) rotate(-3deg) scale(${.6 + .3 * back(x)})"><img src="${e.img}" style="width:${e.card_w ?? 600}px"></div>`;
+    if (t >= e.pill_t) h += `<div class="badge" style="top:1000px;transform:translateX(-50%) rotate(-2deg) scale(${Math.max(0, spring(t, e.pill_t))})"><div class="pill o" style="font-size:76px">${esc(e.pill || 'Clique sur le caddie orange')}</div></div>`;
+    if (e.pay && t >= e.pay_t) h += `<div class="badge" style="top:1160px;transform:translateX(-50%) rotate(2deg) scale(${Math.max(0, spring(t, e.pay_t))})"><div class="pill w" style="font-size:52px">${esc(e.pay)}</div></div>`;
+    if (t >= e.arrow_t) h += cart({ t: e.arrow_t, x: e.cart_x, y: e.cart_y, col: TH.c1, text: e.cart_text }, t);
+    return screenWrap(e, t, h);
+  }
   if (BRUT) {
     const x = clamp((t - e.t0) / .4), bob = Math.sin((t - e.t0) * 2.6) * 10;
     let h = `<div class="full s-hot"></div><div class="burst" style="top:${520 - 750}px;transform:rotate(${(t - e.t0) * 18}deg) scale(${.5 + .5 * outc(x)})"></div>`;
@@ -207,11 +265,11 @@ function caption(t) {
   const words = c.w.map(w => `<span class="${w.t <= t && t < (w.e2) ? 'on' : ''}">${esc(w.w)}</span>`).join(' ');
   return `<div class="cap" style="top:${S.cap_y}px">${words}</div>`;
 }
-const R = { badge, stamp, counter, grid, card, cta };
+const R = { badge, stamp, counter, grid, card, cta, cart };
 S.motion.filter(e => e.type === 'badge').forEach((e, i) => { e._i = i; });
 window.render = function (t) {
   let h = '';
-  const order = ['counter', 'grid', 'card', 'cta', 'badge', 'stamp'];
+  const order = ['counter', 'grid', 'card', 'cta', 'badge', 'stamp', 'cart'];
   for (const ty of order) for (const e of S.motion) if (e.type === ty) h += R[ty](e, t);
   if (BRUT && TH.progress !== false) h += `<div class="progress" style="width:${(t / S.total) * W}px"></div>`;
   if (!S.hide_caps_in || !S.motion.some(e => S.hide_caps_in.includes(e.type) && e.t0 <= t && t < e.t1)) h += caption(t);
