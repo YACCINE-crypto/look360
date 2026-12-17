@@ -116,6 +116,8 @@ const BRUT = TH.kit === 'brut', DOUX = TH.kit === 'doux';
 const spring = (t, ts) => { const x = (t - ts); if (x <= 0) return 0; return 1 - Math.exp(-x * 9) * Math.cos(x * 22); };
 const slide = (t, ts, d = 0.32) => { const x = clamp((t - ts) / d); return x <= 0 ? 0 : back(x); };
 
+// taille de police qui tient dans la largeur (≈ 0,68 em par caractère en kit brut)
+function fitSize(txt, max) { return Math.min(max, Math.floor(940 / ([...(txt || '')].length * 0.58))); }
 function badge(e, t) {
   const end = e.end ?? e.t + 2.2; if (t < e.t || t >= end) return '';
   const s = pop(t, e.t), o = fade(t, e.t, end, .08);
@@ -130,8 +132,9 @@ function badge(e, t) {
   if (BRUT) {
     const dir = (e._i ?? 0) % 2 ? 1 : -1, k = slide(t, e.t), out = clamp((t - (end - .14)) / .14);
     const dx = dir * 1100 * (1 - k) - dir * 1100 * out * out, rot = (e.rot ?? (dir < 0 ? -2.5 : 2.5));
+    const fs = e.size ?? fitSize(e.text, 76);
     return `<div class="badge" style="top:${e.y ?? 880}px;transform:translateX(calc(-50% + ${dx}px)) rotate(${rot}deg)">
-    <div class="pill ${e.color || 'r'}">${esc(e.text)}</div>${e.sub ? `<div class="sub" style="opacity:${subO}">${esc(e.sub)}</div>` : ''}</div>`;
+    <div class="pill ${e.color || 'r'}" style="font-size:${fs}px">${esc(e.text)}</div>${e.sub ? `<div class="sub" style="opacity:${subO}${e.sub_size ? `;font-size:${e.sub_size}px` : ''}">${esc(e.sub)}</div>` : ''}</div>`;
   }
   return `<div class="badge" style="top:${e.y ?? 880}px;transform:translateX(-50%) scale(${s});opacity:${o}">
     <div class="pill ${e.color || 'g'}">${esc(e.text)}</div>${e.sub ? `<div class="sub" style="opacity:${subO}">${esc(e.sub)}</div>` : ''}</div>`;
@@ -242,8 +245,8 @@ function cta(e, t) {
     let h = `<div class="full s-hot"></div><div class="burst" style="top:${520 - 750}px;transform:rotate(${(t - e.t0) * 18}deg) scale(${.5 + .5 * outc(x)})"></div>`;
     h += `<div class="prod" style="top:${180 + bob}px;transform:translateX(-50%) rotate(-3deg) scale(${.5 + .32 * back(x)})"><img src="${e.img}" style="width:${e.card_w ?? 600}px"></div>`;
     if (t >= e.pill_t) { const pu = 1 + .04 * Math.sin((t - e.pill_t) * 7);
-      h += `<div class="badge" style="top:1000px;transform:translateX(-50%) scale(${pop(t, e.pill_t) * pu})"><div class="pill o" style="font-size:88px">${esc(e.pill || 'COMMANDE MAINTENANT')}</div></div>`; }
-    if (t >= e.pay_t) h += `<div class="badge" style="top:1170px;transform:translateX(calc(-50% + ${-1100 * (1 - slide(t, e.pay_t))}px)) rotate(-2deg)"><div class="pill c" style="font-size:56px">${esc(e.pay || 'Paiement à la livraison 🚚')}</div>${e.sub ? `<div class="sub">${esc(e.sub)}</div>` : ''}</div>`;
+      h += `<div class="badge" style="top:1000px;transform:translateX(-50%) scale(${pop(t, e.pill_t) * pu})"><div class="pill o" style="font-size:${e.pill_size ?? fitSize(e.pill || 'COMMANDE MAINTENANT', 88)}px">${esc(e.pill || 'COMMANDE MAINTENANT')}</div></div>`; }
+    if (t >= e.pay_t) h += `<div class="badge" style="top:1170px;transform:translateX(calc(-50% + ${-1100 * (1 - slide(t, e.pay_t))}px)) rotate(-2deg)"><div class="pill c" style="font-size:${e.pay_size ?? fitSize(e.pay || 'Paiement à la livraison 🚚', 56)}px">${esc(e.pay || 'Paiement à la livraison 🚚')}</div>${e.sub ? `<div class="sub"${e.sub_size ? ` style="font-size:${e.sub_size}px"` : ''}>${esc(e.sub)}</div>` : ''}</div>`;
     if (t >= e.arrow_t) {
       const bb = Math.abs(Math.sin((t - e.arrow_t) * Math.PI * 2.2)) * 40, o = clamp((t - e.arrow_t) / .2);
       h += `<div class="shaft" style="top:${1340 + bb}px;height:90px;transform:translateX(-50%);opacity:${o}"></div><div class="arrow" style="top:${1420 + bb}px;transform:translateX(-50%);opacity:${o}"></div>`;
@@ -263,7 +266,9 @@ function cta(e, t) {
 function caption(t) {
   const c = S.caps.find(c => c.t <= t && t < c.e); if (!c) return '';
   const words = c.w.map(w => `<span class="${w.t <= t && t < (w.e2) ? 'on' : ''}">${esc(w.w)}</span>`).join(' ');
-  return `<div class="cap" style="top:${S.cap_y}px">${words}</div>`;
+  // mot très long (ex. « SPECTACULAIRES ») : on réduit la police pour qu'il tienne en largeur
+  const L = Math.max(...c.w.map(w => [...w.w].length)), fs = BRUT && L * .82 * 104 > 960 ? `;font-size:${Math.floor(960 / (L * .82))}px` : '';
+  return `<div class="cap" style="top:${S.cap_y}px${fs}">${words}</div>`;
 }
 const R = { badge, stamp, counter, grid, card, cta, cart };
 S.motion.filter(e => e.type === 'badge').forEach((e, i) => { e._i = i; });
