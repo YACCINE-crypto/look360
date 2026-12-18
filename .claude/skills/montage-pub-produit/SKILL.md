@@ -13,13 +13,14 @@ Scripts dans `scripts/` (lance-les avec `python3 -I`) :
 - `transcribe.py <version>` : whisper.cpp en français, mots horodatés, recalage sur `script.txt` si présent → `words.json` (+ liste des phrases P1, P2…).
 - `render.py check|table|render <version>` : contrôle le plan, affiche le découpage plan par plan, fait le rendu.
 
-## Les 4 styles (l'utilisateur dit juste « fais le style X »)
+## Les 5 styles (l'utilisateur dit juste « fais le style X »)
 | Style | Ce que c'est | Coût Kie typique |
 |---|---|---|
 | **Classique** | Rushes du produit + voix off (fournie ou TTS). Sous-titres mot par mot blancs sur boîte noire, musique douce, CTA vert « Paiement à la livraison », texte du haut optionnel (ex. Noël). Ex. : drone E88 v1/v2. | 0 cr (voix fournie) ou ~5-8 cr de TTS |
 | **Remix** | Comme Classique, mais avec des pubs existantes en rushes : bande floutée (`mask`) sur leurs sous-titres incrustés, on écarte blouses / autres marques / chiffres médicaux. Ex. : ail SwissCare v1/v2. | 0 cr (voix fournie) ou ~5-8 cr |
 | **Témoignage** | Un personnage IA parle face caméra pendant toute la pub, avec sa propre voix (Veo 3.1 Lite, image→vidéo, clips de 8 s), + quelques B-rolls IA. Ex. : pub ail vieilli du tonton. | ~35 cr par clip de 8 s en 1080p (150 en 4K), ~1 clip pour 7 s de texte |
 | **Motion** | Le personnage parle en accroche (Kling Avatar, lèvres sur la voix TTS), puis sa voix continue sur les rushes + motion design : karaoké, badges, écrans chiffres, grille d'icônes, carte produit, CTA flèche (`motion.py`). Retours face caméra courts (2-3 s) au milieu ou à la fin. Ex. : ail vieilli, personnage en robe verte. | voix ~5-8 cr + 10,1 cr par seconde face caméra (ex. accroche 3 s + 2 retours de 2 s ≈ 75 cr) |
+| **Histoire IA** | Toute la pub est générée par IA : un même personnage joue une mini-histoire en 10-14 scènes de 3-4 s (problème → découverte du produit → rituel → résultat / avant-après → entourage qui remarque → CTA), sur une voix off témoignage à la 1re personne. Sous-titres mot par mot, étiquettes en haut, petit CTA permanent. Voir §6. Ex. : un homme qui raconte comment il a retrouvé un ventre plus léger. | ~12 images (18 cr) + ~12 clips de 4-6 s (Grok ~18 cr, ou Veo Lite ~35 cr) + voix ~5-12 cr → **~440 cr** (éco) à **~650 cr** (qualité) pour 40 s |
 
 Le moins cher avec un personnage : **Motion**, en gardant le face caméra court. **Témoignage** seulement si la pub doit être entièrement face caméra.
 Pour chaque style : annonce le modèle + le prix, attends l'OK, montre le découpage avant le rendu.
@@ -143,6 +144,41 @@ Quand l'utilisateur veut un style pub TikTok animé (personnage qui parle au dé
   - Ne place jamais un rush réutilisé au même moment du texte que dans la pub d'origine : prends d'autres passages, d'autres phrases.
   - Annonce le thème choisi (couleurs, police, animations) dans le découpage, avant le rendu.
 - Les textes des badges ne doivent rien inventer : chiffres et promesses seulement s'ils sont dans le script ou sur l'emballage.
+
+### 6. Style « Histoire IA » (pub entièrement générée, personnage + avant/après)
+Inspiré de pubs « témoignage IA » qui marchent très bien en Afrique de l'Ouest. Aucun rush n'est filmé : chaque scène est une image IA animée.
+
+**Recette mesurée sur 4 pubs de référence (33 à 51 s) :**
+- **Durée** 35-50 s, **10-14 scènes** de 2,5 à 4 s, coupe franche ou **flash lumineux** (lumière orange/rouge qui passe 3-4 images) entre deux scènes.
+- **Un seul personnage**, toujours le même (visage, barbe, carrure), qui ressemble à la cible : homme ou femme africain(e) de 35-60 ans, décors réalistes d'Afrique de l'Ouest (chambre, salle de bain, cuisine, rue animée, marché) + quelques décors modernes (vitrine en ville, appartement clair). Sa femme / ses proches apparaissent dans 2-4 scènes.
+- **Mouvement réel** dans chaque scène (il boit son verre, se tient le ventre, sourit, prend le flacon) : image → vidéo, caméra presque fixe. Pas de dialogue dans les clips : tout passe par la voix off.
+- **Voix off** : témoignage à la 1re personne, ton complice et direct (« Les gars… », « Conseil de frère… »), ~3 mots/s, 11-13 phrases. Structure :
+  1. Accroche résultat (« Voici le secret qui… », « De cet état à ce résultat… »).
+  2. Le problème, concret, avec 3-4 douleurs du quotidien + l'impact sur le couple / le travail.
+  3. La fausse croyance (« Je croyais que c'était juste l'âge… »).
+  4. La découverte (« Sur les conseils de mes amis… »).
+  5. Le rituel simple (« 2 gélules le soir avec un verre d'eau, c'est tout »).
+  6. Comment ça agit, en une image (« ça travaille pendant que tu dors »).
+  7. Le résultat + l'entourage qui remarque (« Elle a tout de suite vu la différence »).
+  8. Conseil + CTA (« Cliquez sur En savoir plus… / paiement à la livraison »).
+- **Avant / après visuels (autorisés et voulus)** : le client doit se projeter. Idées : reflet dans une vitrine ou un miroir (le reflet montre l'avant, lui l'après), même pièce terne puis lumineuse, même tenue ample puis ajustée, split-screen gauche/droite, la femme qui le regarde autrement. **Limites** : pas de délai irréaliste (« en 1 minute »), pas de promesse sexuelle (« puissance », « au lit ») : on dit « retrouver de l'énergie au quotidien », « un ventre plus léger », « se sentir bien dans son corps ». Pas de blouse ni de faux médecin.
+- **Habillage** (choisir UN des 4 looks, ou un nouveau, selon l'identité du produit) :
+  1. *Cinéma chaud* : étalonnage orange/teal, un seul mot à la fois au centre, grosse police à empattements, blanc ombré.
+  2. *Étiquettes* : petites étiquettes blanches arrondies en haut avec emoji (« Fatigue chronique 😩 », « 2 gélules le soir 💊 »), + 1 plan 3D explicatif (organe, mécanisme) au milieu.
+  3. *Naturel* : image réaliste peu étalonnée, sous-titres sobres en bas, CTA en gras.
+  4. *Choc* : pastilles vertes en haut (« 100 % naturel 🌿 », « Stock limité »), karaoké condensé (Anton) blanc avec le mot-clé en rouge.
+  Dans tous les cas : **petit CTA permanent** (boîte noire, texte blanc gras sur 2 lignes « Cliquez sur En savoir plus / pour avoir plus d'informations », sous le centre) à partir du premier tiers, et une dernière scène produit en main face caméra.
+- **Son** : voix forte et claire, musique très discrète.
+
+**Fabrication avec Kie.ai (annonce le prix et attends l'OK à chaque étape) :**
+1. **Script** (règle 3) puis tableau des scènes : n°, phrase couverte, ce qu'on voit, avant/après ou pas. Montre-les et attends l'OK.
+2. **Voix** : `generate_gemini_tts` (~4-5 cr/min) ou ElevenLabs (12 cr / 1000 caractères). Transcris-la : la durée réelle fixe la durée des scènes.
+3. **Personnage** : 1 portrait de référence (Nano Banana Pro, 2K, 9:16, 18 cr). Si l'utilisateur a déjà un personnage, on le réutilise (ne jamais le recréer). Pour un produit physique, envoie aussi la photo du produit en référence pour que le flacon / la boîte soit fidèle.
+4. **Images des scènes** : Nano Banana Pro avec le portrait (+ le produit) en `image_urls`, une image par scène, 9:16, même personnage, mêmes vêtements quand la scène l'exige. Pour l'avant / après : même prompt, seul le corps / l'expression / la lumière change. ~18 cr l'image. Regarde chaque image (mains, visage, texte du flacon) et régénère ce qui cloche.
+5. **Animation** : image → vidéo, 9:16, 4-6 s, sans dialogue, mouvement simple décrit en une phrase. Modèles par prix : `grok-imagine-video-1-5-preview` (~3 cr/s, test rapide), `wan/flash-image-to-video` (~6 cr/s), `gemini-omni/flash-1-2` 720p (~9 cr/s), Veo 3.1 Lite 1080p (~35 cr le clip de 8 s, le plus beau). Fais d'abord **1 scène test** pour valider le modèle.
+6. **Montage** : ajoute les clips à `library.json` comme rushes d'un plan, puis `plan.json` + `motion.py` comme au §5 : `karaoke` (`words_max: 1` pour le look mot par mot), `badge` en haut (`y` ≈ 230) pour les étiquettes, `badge` noir petit pour le CTA permanent, `cta` à la fin. Thème propre au produit.
+
+**Budget type (40 s, 12 scènes)** : éco ≈ 12 images × 18 + 12 clips Grok × 18 + voix 5 ≈ **440 cr** ; qualité (Veo Lite) ≈ **650 cr**. Garde ~15 % de marge pour les régénérations.
 
 ## Dépendances
 ffmpeg ; polices Anton, Archivo Black et Fredoka dans `fonts/` (licence OFL, fournies) ; `whisper-cli` et le modèle `~/.cache/whisper-cpp/ggml-large-v3-turbo-q5_0.bin` (voir les variables `WHISPER_BIN` et `WHISPER_MODEL`) ; Node + Playwright avec Chromium, pour les sous-titres ; Python 3 + numpy, pour la musique ; le serveur MCP `kie`, pour la voix. S'il manque quelque chose, installe-le, ou dis à l'utilisateur ce qui bloque.
