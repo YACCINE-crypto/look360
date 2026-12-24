@@ -131,9 +131,10 @@ def seg(src, out, a, d, F, move=None, image=False, fit=None, rotate=0, mask=None
         pre += f"crop=iw/{z}:ih/{z}:max(0\\,min(iw-iw/{z}\\,iw*{cx}-iw/{z}/2)):max(0\\,min(ih-ih/{z}\\,ih*{cy}-ih/{z}/2)),"
     if sp != 1 and not image: pre += f'setpts=(PTS-STARTPTS)/{sp},'
     vf = vf.replace('[0:v]', '[0:v]' + rot + pre, 1)
-    if mask:  # bande floutée pleine largeur [y, h] : cache des sous-titres déjà incrustés
-        my, mh = int(mask[0]), int(mask[1])
-        vf = vf[:-3] + f"[m];[m]split[m1][m2];[m2]crop={W}:{mh}:0:{my},boxblur=30:4,eq=brightness=-0.12[mb];[m1][mb]overlay=0:{my}[v]"
+    if mask:  # bande(s) floutée(s) pleine largeur [y, h] ou [[y, h], …] : cache des sous-titres déjà incrustés
+        for k, (my, mh) in enumerate(mask if isinstance(mask[0], (list, tuple)) else [mask]):
+            my, mh = int(my), int(mh); r = max(2, min(30, mh // 4 - 2))
+            vf = vf[:-3] + f"[m{k}];[m{k}]split[m{k}a][m{k}b];[m{k}b]crop={W}:{mh}:0:{my},boxblur={r}:4,eq=brightness=-0.12[mb{k}];[m{k}a][mb{k}]overlay=0:{my}[v]"
     if grade:  # étalonnage (filtre ffmpeg), ex. 'colorbalance=rs=.12:bs=-.1,eq=saturation=1.15'
         vf = vf[:-3] + f"[g];[g]{grade},format=yuv420p[v]"
     inp = ['-loop', '1', '-framerate', str(fps), '-t', f'{d:.3f}', '-i', src] if image else ['-ss', f'{a:.3f}', '-t', f'{d * sp + 0.05:.3f}', '-i', src]
