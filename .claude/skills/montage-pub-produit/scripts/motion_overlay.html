@@ -29,6 +29,18 @@ html,body{margin:0;width:__W__px;height:__H__px;background:transparent;overflow:
 .arrow{position:absolute;left:50%;width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-top:90px solid #FFD60A;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
 .shaft{position:absolute;left:50%;width:56px;background:#FFD60A;border-radius:10px}
 
+/* ===== kit « classic » : couleurs du thème si fournies (c1, c2, dark, hl, big1, cta) ===== */
+.kit-classic .cap .on{color:var(--hl,#FFD60A)}
+.kit-classic .b{background:var(--c1,#2563eb)}
+.kit-classic .y{background:var(--c2,#f59e0b)}
+.kit-classic .g{background:var(--cta,#16a34a)}
+.kit-classic .navy{background:radial-gradient(120% 80% at 50% 35%,var(--c1,#1d3a7a) 0%,var(--dark,#0b1631) 70%)}
+.kit-classic .big{color:var(--big1,#FFD60A)}
+.kit-classic .ico.on{background:var(--c2,#e11d2a)}
+.kit-classic .arrow{border-top-color:var(--hl,#FFD60A)}
+.kit-classic .shaft{background:var(--hl,#FFD60A)}
+.kit-classic .stamp{border-color:var(--c1,#e11d2a);color:var(--c1,#e11d2a);text-shadow:none;background:rgba(255,255,255,.92)}
+
 /* ===== kit « brut » : étiquettes à ombre dure, entrées en glissé, karaoké surligné ===== */
 .kit-brut{font-family:var(--font2),Inter,"Noto Color Emoji",sans-serif}
 .kit-brut .cap{font-family:var(--font),Inter,"Noto Color Emoji",sans-serif;font-weight:400;font-size:104px;letter-spacing:1px;line-height:1.12;-webkit-text-stroke:12px #000}
@@ -110,7 +122,7 @@ const BRUT = TH.kit === 'brut', DOUX = TH.kit === 'doux';
 @font-face{font-family:'Fredoka';font-weight:700;src:url('${fd}/Fredoka-700.woff2') format('woff2')}`;
   document.head.appendChild(st);
   const b = document.body; b.className = 'kit-' + TH.kit;
-  const v = { font: TH.font, font2: TH.font2, c1: TH.c1, c2: TH.c2, dark: TH.dark, light: TH.light, hl: TH.hl, 'hl-fg': TH.hl_fg, big1: TH.big1, big2: TH.big2 };
+  const v = { font: TH.font, font2: TH.font2, c1: TH.c1, c2: TH.c2, dark: TH.dark, light: TH.light, hl: TH.hl, 'hl-fg': TH.hl_fg, big1: TH.big1, big2: TH.big2, cta: TH.cta };
   for (const k in v) if (v[k]) b.style.setProperty('--' + k, /font/.test(k) ? `'${v[k]}'` : v[k]);
 })();
 const spring = (t, ts) => { const x = (t - ts); if (x <= 0) return 0; return 1 - Math.exp(-x * 9) * Math.cos(x * 22); };
