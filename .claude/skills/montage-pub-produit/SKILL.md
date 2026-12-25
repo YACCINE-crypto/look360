@@ -1,6 +1,6 @@
 ---
 name: montage-pub-produit
-description: Monte des pubs produit verticales (9:16) à partir des vidéos d'un produit et d'une voix off (audio fourni, ou script texte transformé en voix française via Kie.ai). Transcrit la voix, analyse et indexe chaque vidéo, associe les meilleurs plans à chaque phrase, coupe et cale sur la voix, sous-titres mot par mot (blancs sur boîte noire arrondie), musique douce, CTA « Paiement à la livraison », export 1080×1920. Chaque nouveau script du même produit = nouvelle version avec les mêmes vidéos. Use when the user says montage pub produit, pub produit, nouvelle version de la pub, nouveau script pour <produit>, monte ces vidéos sur cette voix off, or sends product videos with a voice-over or a script.
+description: Monte des pubs produit verticales (9:16) à partir des vidéos d'un produit et d'une voix off (audio fourni, ou script texte transformé en voix française via Kie.ai). Transcrit la voix, analyse et indexe chaque vidéo, associe les meilleurs plans à chaque phrase, coupe et cale sur la voix, sous-titres mot par mot (blancs sur boîte noire arrondie), musique douce, CTA « Paiement à la livraison », export 1080×1920. Chaque nouveau script du même produit = nouvelle version avec les mêmes vidéos. Fait aussi le motion design (karaoké, badges, écrans chiffres), les pubs 100 % IA (Histoire IA) et les images publicitaires (Nano Banana Pro). Use when the user says montage pub produit, pub produit, nouvelle version de la pub, nouveau script pour <produit>, monte ces vidéos sur cette voix off, or sends product videos with a voice-over or a script, or asks for ad images / visuels pub.
 ---
 
 # Montage pub produit
@@ -13,13 +13,13 @@ Scripts dans `scripts/` (lance-les avec `python3 -I`) :
 - `transcribe.py <version>` : whisper.cpp en français, mots horodatés, recalage sur `script.txt` si présent → `words.json` (+ liste des phrases P1, P2…).
 - `render.py check|table|render <version>` : contrôle le plan, affiche le découpage plan par plan, fait le rendu.
 
-## Les 5 styles (l'utilisateur dit juste « fais le style X »)
+## Les 5 styles de vidéo (l'utilisateur dit juste « fais le style X ») + images publicitaires (§7)
 | Style | Ce que c'est | Coût Kie typique |
 |---|---|---|
-| **Classique** | Rushes du produit + voix off (fournie ou TTS). Sous-titres mot par mot blancs sur boîte noire, musique douce, CTA vert « Paiement à la livraison », texte du haut optionnel (ex. Noël). Ex. : drone E88 v1/v2. | 0 cr (voix fournie) ou ~5-8 cr de TTS |
-| **Remix** | Comme Classique, mais avec des pubs existantes en rushes : bande floutée (`mask`) sur leurs sous-titres incrustés, on écarte blouses / autres marques / chiffres médicaux. Ex. : ail SwissCare v1/v2. | 0 cr (voix fournie) ou ~5-8 cr |
-| **Témoignage** | Un personnage IA parle face caméra pendant toute la pub, avec sa propre voix (Veo 3.1 Lite, image→vidéo, clips de 8 s), + quelques B-rolls IA. Ex. : pub ail vieilli du tonton. | ~35 cr par clip de 8 s en 1080p (150 en 4K), ~1 clip pour 7 s de texte |
-| **Motion** | Le personnage parle en accroche (Kling Avatar, lèvres sur la voix TTS), puis sa voix continue sur les rushes + motion design : karaoké, badges, écrans chiffres, grille d'icônes, carte produit, CTA flèche (`motion.py`). Retours face caméra courts (2-3 s) au milieu ou à la fin. Ex. : ail vieilli, personnage en robe verte. | voix ~5-8 cr + 10,1 cr par seconde face caméra (ex. accroche 3 s + 2 retours de 2 s ≈ 75 cr) |
+| **Classique** | Rushes du produit + voix off (fournie ou TTS). Sous-titres mot par mot blancs sur boîte noire, musique douce, CTA vert « Paiement à la livraison », texte du haut optionnel (ex. Noël). Ex. : un gadget filmé sous plusieurs angles. | 0 cr (voix fournie) ou ~5-8 cr de TTS |
+| **Remix** | Comme Classique, mais avec des pubs existantes en rushes : bande floutée (`mask`) sur leurs sous-titres incrustés, on écarte blouses / autres marques / chiffres médicaux. Ex. : pubs concurrentes d'un complément alimentaire. | 0 cr (voix fournie) ou ~5-8 cr |
+| **Témoignage** | Un personnage IA parle face caméra pendant toute la pub, avec sa propre voix (Veo 3.1 Lite, image→vidéo, clips de 8 s), + quelques B-rolls IA. Ex. : un personnage âgé qui raconte son expérience. | ~35 cr par clip de 8 s en 1080p (150 en 4K), ~1 clip pour 7 s de texte |
+| **Motion** | Le personnage parle en accroche (Kling Avatar, lèvres sur la voix TTS), puis sa voix continue sur les rushes + motion design : karaoké, badges, écrans chiffres, grille d'icônes, carte produit, CTA flèche (`motion.py`). Retours face caméra courts (2-3 s) au milieu ou à la fin. Ex. : une conseillère IA qui présente un complément. | voix ~5-8 cr + 10,1 cr par seconde face caméra (ex. accroche 3 s + 2 retours de 2 s ≈ 75 cr) |
 | **Histoire IA** | Toute la pub est générée par IA : un même personnage joue une mini-histoire en 10-14 scènes de 3-4 s (problème → découverte du produit → rituel → résultat / avant-après → entourage qui remarque → CTA), sur une voix off témoignage à la 1re personne. Sous-titres mot par mot, étiquettes en haut, petit CTA permanent. Voir §6. Ex. : un homme qui raconte comment il a retrouvé un ventre plus léger. | ~12 images (18 cr) + ~12 clips de 4-6 s (Grok ~18 cr, ou Veo Lite ~35 cr) + voix ~5-12 cr → **~440 cr** (éco) à **~650 cr** (qualité) pour 40 s |
 
 Le moins cher avec un personnage : **Motion**, en gardant le face caméra court. **Témoignage** seulement si la pub doit être entièrement face caméra.
@@ -32,11 +32,15 @@ Pour chaque style : annonce le modèle + le prix, attends l'OK, montre le décou
 3. Montre toujours le script final en texte lisible, séparé de toute technique, avant de générer la voix.
 4. On ne régénère jamais les vidéos du produit pour une nouvelle version : on réutilise la bibliothèque.
 5. Rendu toujours en 9:16 (1080×1920, 30 i/s). Sous-titres mot par mot, blancs sur boîte noire arrondie, en bas au centre. Musique douce très basse sous la voix (-14 LUFS pour la voix). CTA vert « Paiement à la livraison 🚚 ».
+6. Les badges et textes à l'écran n'inventent rien : chiffres et promesses seulement s'ils sont dans le script ou sur l'emballage.
+7. Avant / après autorisés. Interdits : résultat en un temps irréaliste, promesse sexuelle (dire plutôt « retrouver de l'énergie au quotidien »), blouse ou faux médecin. Signale toute promesse de guérison.
+8. Toute modification de texte (script, voix réparée, badges) est montrée clairement, séparée des prompts techniques, et validée avant de continuer.
+9. Le CTA est celui demandé par l'utilisateur (« Paiement à la livraison », « Cliquez sur En savoir plus », « Clique sur le caddie orange »…) : demande-le si la boutique ou la plateforme n'est pas claire.
 
 ## Dossiers
 
 ```
-~/pubs/<produit>/            (slug simple : ail-vieilli, creme-x…)
+~/pubs/<produit>/            (slug simple : complement-x, creme-x…)
   rushes/                    les vidéos et photos du produit envoyées par l'utilisateur
   library.json               index des rushes et de leurs plans (desc/tags remplis par toi)
   library/Rxx.jpg            planches contact
@@ -53,7 +57,7 @@ Le conteneur cloud est éphémère : `~/pubs` est perdu à la fin de la session.
 ## Étapes
 
 ### 1. Les rushes (une fois par produit, puis à chaque nouvel envoi)
-- Copie les fichiers envoyés (dans `/root/.claude/uploads/...`) vers `~/pubs/<produit>/rushes/` (noms simples, sans espaces).
+- Copie les fichiers envoyés (là où Claude Code les a reçus) vers `~/pubs/<produit>/rushes/` (noms simples, sans espaces).
 - `python3 -I scripts/analyze.py ~/pubs/<produit>` : seuls les fichiers nouveaux ou modifiés sont analysés.
 - **Regarde chaque planche** (`library/Rxx.jpg`, outil Read). Pour **chaque plan** de `library.json`, remplis :
   - `desc` : ce qu'on voit, en une phrase (« gros plan du sachet tenu en main, fond cuisine »).
@@ -71,6 +75,8 @@ Le conteneur cloud est éphémère : `~/pubs` est perdu à la fin de la session.
   - Si ElevenLabs échoue chez Kie : `mcp__kie__generate_gemini_tts` (`flash`, environ 4,2 crédits par minute d'audio). Mets une consigne en français dans `sample_context` (« Voix chaleureuse, accent ivoirien naturel, ton sincère »). Annonce ce nouveau prix avant de le lancer.
   - Écoute le résultat : transcris-le. Si un mot est faux ou sauté, dis-le avant d'aller plus loin.
 - `python3 -I scripts/transcribe.py <version>` : vérifie que les phrases affichées correspondent au texte.
+- **Réparer une voix fournie** (mot en trop, bégaiement, mot mal prononcé, phrase de fin hors sujet comme « passez une bonne journée ») : montre à l'utilisateur ce que tu veux couper et attends son OK. Garde l'original (`orig_voix/`), puis coupe au mot près avec les temps de `words.json` : `ffmpeg -i orig.mp3 -af "aselect='not(between(t,A,B))',asetpts=N/SR/TB" voice.wav` (une plage par coupe, reliées par `+`). Pour couper la fin : `-t FIN` + un fondu de 0,15 s. Réécoute les raccords en transcrivant de petits extraits autour de chaque coupe, puis supprime `words.json` et relance `transcribe.py`. Si un mot manque (ex. « Commandez maintenant »), demande à l'utilisateur de le régénérer avec la même voix plutôt que de l'inventer.
+- **Plusieurs voix off pour un même produit** : analyse chacune (ton, rythme, structure, accroche) et donne à chaque version **son propre style** (kit, police, couleurs, ouverture, éléments motion, ordre des plans). Présente un tableau récap « version → angle → style → éléments motion » avant le découpage.
 
 ### 3. Associer les plans aux phrases
 Pour chaque phrase (P1, P2…), choisis dans `library.json` les plans qui **montrent ce qui est dit** :
@@ -86,6 +92,7 @@ Règles de montage :
 - `in` = où commencer dans le rush. Prends le meilleur passage, pas forcément le début. Évite les passages notés dans `note`.
 - **Le CTA** (`cta.from`) démarre sur la phrase d'appel à l'action (« Commande… », « Paiement à la livraison… »). À ce moment-là, le produit doit être à l'écran.
 - `end_card` facultatif : 1 s sur la meilleure image du produit, à la fin.
+- **Petites vidéos IA d'illustration** : si aucun rush ne montre ce que dit une phrase (une scène de problème, d'émotion, un usage en situation), propose 2 à 4 clips IA courts à glisser entre les vrais rushes. Image Nano Banana Pro 2K 9:16 (18 cr), puis animation `grok-imagine-video-1-5-preview` 6 s (~18 cr), soit ~36 cr le clip. Décors et personnages qui ressemblent à la cible, pas de texte ni de logo dans le prompt. Regarde chaque clip (logos de marque, mains, objets bizarres) : recadre avec `fx.punch` ce qui cloche. Ajoute-les à `library.json` comme rushes d'un plan. Annonce le prix total et attends l'OK.
 - **Nouvelle version d'un produit déjà monté** : relis les `plan.json` des versions précédentes. Garde les mêmes rushes, mais varie l'accroche et l'ordre quand le texte s'y prête.
 - `caption_y` par plan, si le sujet est en bas de l'image : place les sous-titres là où ils ne cachent ni le produit ni un visage (par défaut : 1380 sur 1920).
 - Produits santé et compléments alimentaires : pense à `top_text` (« Complément alimentaire. Ne remplace pas un traitement médical. »). Signale à l'utilisateur toute promesse de guérison dans le script, sans le réécrire à sa place.
@@ -108,7 +115,8 @@ Règles de montage :
 - `shots` : les plans se suivent sans trou, du 0 à la fin de la voix (`words.json` → `dur`).
 - `move` : `zoom_in` ou `zoom_out`, facultatif. Les images fixes zooment toujours.
 - `fit` : `blur` pour un rush horizontal ou carré (fond flouté + image entière). C'est automatique si le format est loin du 9:16.
-- `mask` : `[y, h]`, par plan ou global. Floute une bande pleine largeur, pour cacher des sous-titres déjà incrustés dans un rush. Mets `caption_y` sur cette bande. Marche aussi dans `end_card`.
+- `mask` : `[y, h]` ou plusieurs bandes `[[y1, h1], [y2, h2], …]`, par plan ou global. Floute des bandes pleine largeur, pour cacher des textes déjà incrustés dans un rush (souvent un titre en haut ET des sous-titres en bas). Repère les bandes sur la planche du rush et note-les une fois par rush, puis réutilise-les dans chaque version. Mets `caption_y` sur une bande. Marche aussi dans `end_card`.
+- `grade` : filtre ffmpeg d'étalonnage, par plan ou global. Ex. début terne pour un « avant » (`eq=saturation=0.45:brightness=-0.03`), puis couleurs normales quand le produit arrive.
 - `top_size` / `top_y` : taille (34 par défaut) et position du texte du haut, par exemple 56 pour un texte d'accroche comme « 🎄 L'idée cadeau de Noël ».
 - `music.file` : une musique fournie par l'utilisateur (chemin dans la version). Sinon, une nappe douce est synthétisée. `db` règle son volume, -11 par défaut, donc très basse.
 
@@ -122,7 +130,7 @@ Les retouches (plans, textes, positions, volume, musique) ne coûtent aucun cré
 
 ### 5. Variante « motion design » (badges, écrans chiffres, karaoké)
 Quand l'utilisateur veut un style pub TikTok animé (personnage qui parle au début, puis sa voix sur des plans et des animations) :
-- Plans parlés : Kling AI Avatar (`kling/ai-avatar-standard`, 10,1 cr/s en 720p) depuis l'image du personnage + l'extrait de voix. Voix entière d'abord (Gemini TTS), puis on découpe les passages face caméra (2-3 s chacun hors accroche) pour ne payer que ceux-là. Ajoute les fichiers générés à `library.json` comme rushes d'un seul plan.
+- Plans parlés : Kling AI Avatar (`kling/ai-avatar-standard`, 10,1 cr/s en 720p) depuis l'image du personnage + l'extrait de voix. Image et extrait doivent être en ligne : envoie-les avec `mcp__kie__upload_file` (ou l'API d'upload de Kie.ai, avec la clé de l'utilisateur). Regarde chaque clip reçu : Kling invente parfois un faux texte dans un coin (efface-le avec le filtre ffmpeg `delogo`). Voix entière d'abord (Gemini TTS), puis on découpe les passages face caméra (2-3 s chacun hors accroche) pour ne payer que ceux-là. Ajoute les fichiers générés à `library.json` comme rushes d'un seul plan.
 - Dans `plan.json`, ajoute `"karaoke": {"y": 1590, "words_max": 3}` et `"motion": [...]`. Types :
   - `badge` `{t, end, color: g|r|b|y|k, text, sub, sub_t, y}` : pastille qui rebondit + petit texte dessous.
   - `stamp` `{t, end, text, y, rot}` : tampon rouge incliné.
@@ -130,12 +138,13 @@ Quand l'utilisateur veut un style pub TikTok animé (personnage qui parle au dé
   - `grid` `{t0, t1, img, title, items: [{t, e, label, color}], stamp}` : image floutée derrière, icônes une par une, tampon à la fin.
   - `card` `{t0, t1, img, card_y, pill_y, pills: [{t, text, color}]}` : photo produit dans un cadre blanc incliné, pastilles qui tombent.
   - `cta` `{t0, t1, img, pill_t, pay_t, arrow_t, pill, pay, sub}` : « COMMANDE MAINTENANT », paiement à la livraison, flèche jaune.
+  - **CTA « En savoir plus » (boutiques Shopify, pubs Facebook/Instagram)** : si l'utilisateur veut « Cliquez sur En savoir plus pour avoir plus d'informations » à la place de « Paiement à la livraison », mets un `badge` en haut (`y` ≈ 190) dans les 10-15 dernières secondes, et un `cta` final (`pill` « CLIQUEZ SUR 👇 », `pay` « « EN SAVOIR PLUS » », `sub` « pour avoir plus d'informations »). **Coupe ce badge en plusieurs morceaux** pour qu'il disparaisse pendant les écrans pleins (`counter`, `grid`, `card`, `cta`) au lieu de passer par-dessus.
   - `cart` `{t, end, x, y, text, col}` : pastille orange 🛒 en bas à gauche (par défaut x 150, y 1700) + flèche courbe qui y descend, pour les CTA « caddie orange » (TikTok Shop). En kit `doux`, `cta` fait l'écran final crème avec « Clique sur le caddie orange » (`pill`, `pay` facultatif) et la même flèche vers le caddie (`cart_x`, `cart_y`).
   Les chemins `img` sont relatifs au dossier de la version (ex. `../../rushes/g_sachet.png`).
 - `motion.py preview <version> 2.0,9.5,…` : images fixes du calque (gratuit, quelques secondes) → vérifie avant le rendu.
 - `motion.py render <version>` : plans + calque capturé image par image (~6 s de calcul par seconde de pub).
 - **Identité visuelle propre à chaque produit (obligatoire)** : un nouveau produit ne reprend jamais l'habillage d'une pub déjà faite. Choisis `"theme"` dans `plan.json` :
-  - `"classic"` (défaut) : pastilles arrondies qui rebondissent, Inter, karaoké jaune, écrans bleu nuit / bordeaux, carte produit en cadre blanc.
+  - `"classic"` (défaut) : pastilles arrondies qui rebondissent, Inter, karaoké jaune, écrans bleu nuit / bordeaux, carte produit en cadre blanc. Personnalisable : `{"kit": "classic", "c1": …, "c2": …, "dark": …, "hl": …, "big1": …, "cta": …}` (c1 = badges `b`, fond des écrans et tampon ; c2 = badges `y` et icônes ; hl = mot du karaoké et flèche ; big1 = gros chiffres ; cta = badges `g`).
   - `"piment"` : kit `brut`, étiquettes inclinées à ombre dure qui glissent depuis les côtés, police Anton, karaoké surligné orange, tampon autocollant, écrans charbon avec lueur de flamme, carte produit sur rayons tournants, barre de progression en haut.
   - `"maison"` : kit `doux`, style témoignage UGC/TikTok : stickers blancs/orange arrondis qui rebondissent, police ronde Fredoka, karaoké en casse normale (mot dit en orange), écrans crème avec halos orange, grands chiffres en dégradé orange → terracotta, pas de barre de progression. Couleurs des badges : `w` (blanc), `o` (c2), `r` (c1), `c` (crème), `k` (foncé). Badge : `x` facultatif pour le décaler.
   - Thème sur mesure : `{"kit": "brut", "doux" ou "classic", "font": "Anton", "font2": "Archivo Black", "c1": "#…", "c2": "#…", "dark": "#…", "light": "#…", "hl": "#…", "hl_fg": "#…", "big1": "#…", "big2": "#…", "progress": true}` (ou `{"preset": "piment", "c1": …}` pour partir d'un thème). Prends les couleurs de l'emballage du produit. Couleurs des badges en kit brut : `r` (c1), `o` (c2), `k` (noir), `c` (clair).
@@ -179,6 +188,17 @@ Inspiré de pubs « témoignage IA » qui marchent très bien en Afrique de l'Ou
 6. **Montage** : ajoute les clips à `library.json` comme rushes d'un plan, puis `plan.json` + `motion.py` comme au §5 : `karaoke` (`words_max: 1` pour le look mot par mot), `badge` en haut (`y` ≈ 230) pour les étiquettes, `badge` noir petit pour le CTA permanent, `cta` à la fin. Thème propre au produit.
 
 **Budget type (40 s, 12 scènes)** : éco ≈ 12 images × 18 + 12 clips Grok × 18 + voix 5 ≈ **440 cr** ; qualité (Veo Lite) ≈ **650 cr**. Garde ~15 % de marge pour les régénérations.
+
+### 7. Images publicitaires (visuels fixes, sans montage)
+Pour des visuels de campagne (Facebook, Instagram, page produit, packaging, packshots) :
+- **Modèle** : Nano Banana Pro (`nano-banana-pro`), 2K, 18 cr l'image (4K plus cher : vérifie le prix). Annonce le nombre d'images × le prix et attends l'OK.
+- **Brief d'abord** : tableau image par image (n°, format, scène, personne, produit, ambiance). Respecte à la lettre les contraintes de l'utilisateur.
+- **Référence produit** : envoie la vraie photo du produit (et le logo s'il le faut) en `image_urls` avec `mcp__kie__upload_file`, pour que l'emballage soit fidèle. Sans référence : **pas de fausse marque** inventée sur les flacons ou les boîtes.
+- **Par défaut aucun texte, logo, filigrane ou étiquette lisible** dans l'image (`no text, no letters, no logos, no watermark` dans le prompt) : les textes s'ajoutent après, proprement.
+- **Casting varié** : pas deux fois le même visage dans une série, âges, carnations et styles différents, adaptés à la cible.
+- **Avant / après autorisé**, mêmes limites qu'au §6 (pas de délai irréaliste, pas de promesse sexuelle, pas de faux médecin).
+- **Contrôle** : regarde chaque image (mains, doigts, reflets, miroirs dans le bon sens, texte parasite, produit déformé). Régénère seulement ce qui cloche, après avoir annoncé le prix. Fais une **planche contact** de la série (ffmpeg `tile` ou PIL) et montre-la avant la livraison.
+- **Export** : aux tailles exactes demandées (recadrage centré sur le sujet, ex. 1080×1350, 1080×1920, 1200×1200), en WebP (`cwebp -q 85` ou PIL) ou JPG, noms clairs (`01-scene.webp`). Envoie un .zip.
 
 ## Dépendances
 ffmpeg ; polices Anton, Archivo Black et Fredoka dans `fonts/` (licence OFL, fournies) ; `whisper-cli` et le modèle `~/.cache/whisper-cpp/ggml-large-v3-turbo-q5_0.bin` (voir les variables `WHISPER_BIN` et `WHISPER_MODEL`) ; Node + Playwright avec Chromium, pour les sous-titres ; Python 3 + numpy, pour la musique ; le serveur MCP `kie`, pour la voix. S'il manque quelque chose, installe-le, ou dis à l'utilisateur ce qui bloque.
