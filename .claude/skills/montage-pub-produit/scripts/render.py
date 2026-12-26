@@ -174,7 +174,7 @@ def render(V):
     # 1. plans vidéo
     parts = []
     seq = [dict(s) for s in plan['shots']]
-    if ec: seq.append(dict(shot=ec['shot'], **{'from': vdur, 'to': total}, move=ec.get('move', 'zoom_in'), **({'mask': ec['mask']} if ec.get('mask') else {})))
+    if ec: seq.append(dict(shot=ec['shot'], **{'from': vdur, 'to': total}, move=ec.get('move', 'zoom_in'), **{k: ec[k] for k in ('mask', 'in', 'fit', 'grade') if ec.get(k) is not None}))
     for i, s in enumerate(seq):
         x = shots[s['shot']]; img = x['end'] is None; d = s['to'] - s['from']
         rw, rh = (x['rush']['h'], x['rush']['w']) if int(s.get('rotate', 0)) in (90, -90, 270) else (x['rush']['w'], x['rush']['h'])

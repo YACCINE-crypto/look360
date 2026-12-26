@@ -74,7 +74,7 @@ def render(V):
     T = os.path.join(V, '.mbuild'); shutil.rmtree(T, ignore_errors=True); os.makedirs(T)
     ec = plan.get('end_card')
     seq = [dict(s) for s in plan['shots']]
-    if ec: seq.append(dict(shot=ec['shot'], **{'from': vdur, 'to': total}, move=ec.get('move', 'zoom_in'), **({'mask': ec['mask']} if ec.get('mask') else {})))
+    if ec: seq.append(dict(shot=ec['shot'], **{'from': vdur, 'to': total}, move=ec.get('move', 'zoom_in'), **{k: ec[k] for k in ('mask', 'in', 'fit', 'grade') if ec.get(k) is not None}))
     parts = []
     for i, s in enumerate(seq):
         x = shots[s['shot']]; img = x['end'] is None; d = s['to'] - s['from']
