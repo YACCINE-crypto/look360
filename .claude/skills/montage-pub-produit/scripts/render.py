@@ -34,7 +34,7 @@ def check(V, quiet=False):
         if i and abs(seq[i-1]['to'] - s['from']) > 0.01: err.append(f"plan {i+1} : trou/chevauchement avec le plan {i}")
         sh_ = shots[s['shot']]
         if sh_['end'] is not None:
-            a = s.get('in', sh_['start'])
+            a = s.get('in', sh_['start']); d = d * float((s.get('fx') or {}).get('speed', 1) or 1)  # durée lue dans le rush
             if a + d > sh_['rush']['dur'] + 0.01: err.append(f"plan {i+1} : {s['shot']} trop court ({a:.2f}+{d:.2f} > {sh_['rush']['dur']}s)")
             elif a + d > sh_['end'] + 0.05: warn.append(f"plan {i+1} : déborde sur le plan suivant du rush ({s['shot']} finit à {sh_['end']}s)")
         if i and seq[i-1]['shot'] == s['shot'] and abs(seq[i-1].get('in', 0) + seq[i-1]['to'] - seq[i-1]['from'] - s.get('in', 0)) > .05:
